@@ -131,6 +131,35 @@ public class ArenaManager {
                 }
             }
 
+            // [v8.4.8]: Automatic decoupling & cleanup of legacy match summaries from arena config
+            if (config.contains("last-match") || config.contains("last-match-summary")) {
+                org.bukkit.configuration.ConfigurationSection legacySummary = config.getConfigurationSection("last-match-summary");
+                if (legacySummary == null) legacySummary = config.getConfigurationSection("last-match");
+                if (legacySummary != null) {
+                    YamlConfiguration memSec = new YamlConfiguration();
+                    for (String k : legacySummary.getKeys(true)) {
+                        memSec.set(k, legacySummary.get(k));
+                    }
+                    arena.setMemoryMatchSummary(memSec);
+                    if (plugin.getDatabaseManager() != null) {
+                        plugin.getDatabaseManager().saveMatchHistoryAsync(name, memSec);
+                    }
+                }
+                config.set("last-match", null);
+                config.set("last-match-summary", null);
+                try {
+                    config.save(file);
+                    plugin.getLogger().info("[MobArenav2] Decoupled & cleaned legacy match summary from " + file.getName());
+                } catch (Exception ignored) {}
+            } else if (plugin.getDatabaseManager() != null) {
+                final Arena targetArena = arena;
+                plugin.getDatabaseManager().loadLatestMatchSummary(name).thenAccept(summary -> {
+                    if (summary != null && targetArena.getMemoryMatchSummary() == null) {
+                        targetArena.setMemoryMatchSummary(summary);
+                    }
+                });
+            }
+
             addArena(arena);
             plugin.getLogger().info("[MobArenav2] Loaded arena blueprint: " + name);
         }
@@ -189,6 +218,12 @@ public class ArenaManager {
                     if (sp != null) arena.getSupplypoints().add(sp);
                 }
             }
+
+            if (config.contains("last-match") || config.contains("last-match-summary")) {
+                config.set("last-match", null);
+                config.set("last-match-summary", null);
+                try { config.save(file); } catch (Exception ignored) {}
+            }
         }
         // [v8.4.0 CENTRALIZED]: Auto-provision upgrade-system entries for any newly added arenas
         plugin.getConfigManager().syncArenaUpgradeConfigs(getAllArenas());
@@ -220,8 +255,8 @@ public class ArenaManager {
     private void printConfigError(InvalidConfigurationException e, String action) {
         plugin.getLogger().severe("========================================");
         plugin.getLogger().severe("[MobArenav2] ⛔ CONFIGURATION ERROR DETECTED ⛔");
-        plugin.getLogger().severe("[MobArenav2] File: " + e.getFileName());
-        plugin.getLogger().severe("[MobArenav2] Section: " + e.getSection());
+        plugin.getLogger().severe("[MobArenav2] File: " + e.getFormattedLocation());
+        plugin.getLogger().severe("[MobArenav2] Section: [" + e.getSection() + "]");
         plugin.getLogger().severe("[MobArenav2] Error: " + e.getMessage());
         plugin.getLogger().severe("[MobArenav2] Action: " + action);
         plugin.getLogger().severe("========================================");

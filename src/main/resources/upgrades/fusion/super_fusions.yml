@@ -1,0 +1,192 @@
+# ==========================================================
+# FUSION UPGRADES (#21 - #26): SUPER + NORMAL (MAX)
+# Prestige awakened evolutions pairing 1 Super Upgrade with
+# 1 max-level Normal Upgrade, freeing +1 Upgrade Slot!
+# ==========================================================
+
+fusion_worldsplitter:
+  enabled: true
+  tier: FUSION
+  category: VANGUARD
+  display-name: '&#FF4444&l✦ [FUSION] Worldsplitter ✦'
+  material: NETHERITE_AXE
+  weight: 0
+  type: FUSION_WORLDSPLITTER
+  max-level: 1
+  fusion:
+    components: [super_keen_edge, crater_slam]
+    require-max-level: true
+    free-slots: 1
+  stats:
+    damage-percent: 50.0
+    first-strike-hp-threshold: 85.0
+    first-strike-bonus: 40.0
+    cleave-percent: 55.0
+    cleave-radius: 4.2
+    slam-radius: 4.8
+    slam-damage-percent: 100.0
+    slam-cooldown-seconds: 3.0
+    stun-seconds: 1.2
+  lore:
+    - '&7&m---------------------'
+    - '&d&lPRESTIGE FUSION &7(SUPER: Keen Edge + Max Crater Slam)'
+    - '&a✔ Purifies self-recoil & frees +1 Upgrade Slot!'
+    - '&f+50% Physical Damage & +40% First Strike (>85% HP).'
+    - '&fBasic swings cleave 55% DMG (4.2m).'
+    - '&b★ Earthcleaver Slam: &fPlunge hits detonate 4.8m for 100% DMG + 1.2s Stun (3s CD)!'
+    - '&7&m---------------------'
+
+fusion_thunderfury:
+  enabled: true
+  tier: FUSION
+  category: VANGUARD
+  display-name: '&#FFFF55&l✦ [FUSION] Thunderfury ✦'
+  material: BLAZE_ROD
+  weight: 0
+  type: FUSION_THUNDERFURY
+  max-level: 1
+  fusion:
+    components: [super_heartseeker, arc_coil]
+    require-max-level: true
+    free-slots: 1
+  stats:
+    crit-chance: 45.0
+    crit-multiplier: 2.25
+    vital-rend-percent: 6.0
+    vital-rend-boss-cap: 30.0
+    crit-heal: 1.5
+    normal-chain-chance: 40.0
+    chain-targets: 5
+    chain-radius: 6.5
+    chain-damage-percent: 60.0
+    icd-seconds: 0.6
+  lore:
+    - '&7&m---------------------'
+    - '&d&lPRESTIGE FUSION &7(SUPER: Heartseeker + Max Arc Coil)'
+    - '&a✔ Purifies 1v1 Boss penalty & frees +1 Upgrade Slot!'
+    - '&f45% Crit (&e2.25x DMG&f), Vital Rend (+6% HP True DMG, Boss Cap 30) & +1.5 HP.'
+    - '&b★ Crit Lightning: &f100% of Crits (40% normal) fire 5-target 60% Chain Lightning!'
+    - '&7&m---------------------'
+
+fusion_cyclone_greatbow:
+  enabled: true
+  tier: FUSION
+  category: MARKSMAN
+  display-name: '&#00FFAA&l✦ [FUSION] Cyclone Greatbow ✦'
+  material: BOW
+  weight: 0
+  type: FUSION_CYCLONE_GREATBOW
+  max-level: 1
+  fusion:
+    components: [super_windforce_bowstring, splinter_bolt]
+    require-max-level: true
+    free-slots: 1
+  stats:
+    velocity-bonus-percent: 65.0
+    projectile-damage-percent: 40.0
+    splinter-chance: 75.0
+    shrapnel-damage-percent: 50.0
+    splinter-targets: 3
+    volley-every-shots: 3
+    bonus-arrows: 2
+    bonus-arrow-damage-percent: 50.0
+  lore:
+    - '&7&m---------------------'
+    - '&d&lPRESTIGE FUSION &7(SUPER: Windforce + Max Splinter Bolt)'
+    - '&a✔ Restores 100% single-target arrow DMG & frees +1 Upgrade Slot!'
+    - '&f+65% Velocity, +40% Projectile DMG & 75% shrapnel splinter (50% to 3 mobs).'
+    - '&b★ Cyclone Barrage: &fEvery 3rd hit fires a 3-arrow Fan Volley with knockback!'
+    - '&7&m---------------------'
+
+fusion_death_scythe:
+  enabled: true
+  tier: FUSION
+  category: VANGUARD
+  display-name: '&#FF0055&l✦ [FUSION] Death Scythe ✦'
+  material: NETHERITE_HOE
+  weight: 0
+  type: FUSION_DEATH_SCYTHE
+  max-level: 1
+  fusion:
+    components: [super_executioners_toll, cinderblade]
+    require-max-level: true
+    free-slots: 1
+  stats:
+    low-hp-threshold: 50.0
+    bonus-damage-percent: 50.0
+    burn-dps: 6.0
+    burn-seconds: 5.0
+    detonate-damage: 14.0
+    detonate-icd-seconds: 1.2
+    execute-mob-percent: 18.0
+    execute-boss-percent: 10.0
+    death-nova-damage: 35.0
+    death-nova-radius: 5.0
+  lore:
+    - '&7&m---------------------'
+    - '&d&lPRESTIGE FUSION &7(SUPER: Executioner''s Toll + Max Cinderblade)'
+    - '&a✔ Purifies gear wear & frost conflict, frees +1 Upgrade Slot!'
+    - '&f+50% DMG <50% HP, Soulfire Burn (6 True DMG/s) & 14 AoE detonation.'
+    - '&b★ Reaper''s Verdict: &fExecutes mobs <18% & Bosses <10% HP with 35 True DMG Nova!'
+    - '&7&m---------------------'
+
+fusion_mithril_bastion:
+  enabled: true
+  tier: FUSION
+  category: BULWARK
+  display-name: '&#CCCCCC&l✦ [FUSION] Mithril Bastion ✦'
+  material: NETHERITE_CHESTPLATE
+  weight: 0
+  type: FUSION_MITHRIL_BASTION
+  max-level: 1
+  fusion:
+    components: [super_dwarven_plate, aegis_plating]
+    require-max-level: true
+    free-slots: 1
+  stats:
+    damage-reduction-percent: 34.0
+    knockback-resist-percent: 80.0
+    shield-hp: 12.0
+    regen-seconds: 14.0
+    parry-cooldown-seconds: 10.0
+    parry-mitigation-percent: 65.0
+    parry-knockback-radius: 4.0
+  lore:
+    - '&7&m---------------------'
+    - '&d&lPRESTIGE FUSION &7(SUPER: Dwarven Plate + Max Aegis Plating)'
+    - '&a✔ Purifies shatter vulnerability & frees +1 Upgrade Slot!'
+    - '&f-34% Damage Taken, +80% Knockback Resist & +12 Absorption (14s regen).'
+    - '&b★ Bastion Parry: &fEvery 10s blocks 65% of 1 hit & blasts back nearby mobs (4m)!'
+    - '&7&m---------------------'
+
+fusion_bloodletters_fang:
+  enabled: true
+  tier: FUSION
+  category: BULWARK
+  display-name: '&#AA0033&l✦ [FUSION] Bloodletter''s Fang ✦'
+  material: WITHER_ROSE
+  weight: 0
+  type: FUSION_BLOODLETTERS_FANG
+  max-level: 1
+  fusion:
+    components: [super_crimson_leech, vipers_fang]
+    require-max-level: true
+    free-slots: 1
+  stats:
+    lifesteal-percent: 14.0
+    max-heal-per-hit: 7.0
+    icd-seconds: 0.25
+    overheal-shield-cap: 12.0
+    max-stacks: 5
+    dps-per-stack: 4.0
+    anti-heal-percent: 75.0
+    syphon-heal-per-mob: 0.4
+    syphon-max-heal: 2.0
+    syphon-radius: 8.0
+  lore:
+    - '&7&m---------------------'
+    - '&d&lPRESTIGE FUSION &7(SUPER: Crimson Leech + Max Viper''s Fang)'
+    - '&a✔ Purifies upfront DMG loss & frees +1 Upgrade Slot!'
+    - '&f14% Lifesteal (7 HP cap) + Absorption Overflow (Max 12 HP).'
+    - '&f5 Crimson Venom stacks (-75% Healing) & drains +0.4 HP/s per poisoned foe!'
+    - '&7&m---------------------'

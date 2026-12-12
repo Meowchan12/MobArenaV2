@@ -7,6 +7,7 @@ import org.bukkit.entity.Player;
 import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.ItemStack;
 import vn.meowchan12.mobarenav2.MobArenav2;
+import vn.meowchan12.mobarenav2.arena.ArenaGuiHolder;
 
 import java.io.File;
 import java.io.IOException;
@@ -45,6 +46,7 @@ public class SupplyManager {
     }
 
     public boolean createSupply(String id) {
+        if (id == null || !id.matches("^[a-zA-Z0-9_-]+$")) return false;
         if (config.contains("supplies." + id)) return false;
         config.set("supplies." + id + ".items", new ArrayList<ItemStack>());
         saveConfig();
@@ -72,7 +74,9 @@ public class SupplyManager {
         }
 
         // Tạo GUI 54 ô để Admin nhét đồ
-        Inventory gui = Bukkit.createInventory(null, 54, Component.text("Editing Supply: " + id));
+        ArenaGuiHolder holder = new ArenaGuiHolder(ArenaGuiHolder.GuiType.SUPPLY_EDITOR, id);
+        Inventory gui = Bukkit.createInventory(holder, 54, Component.text("Editing Supply: " + id));
+        holder.setInventory(gui);
 
         List<?> list = config.getList("supplies." + id + ".items");
         if (list != null) {

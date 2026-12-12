@@ -1,7 +1,7 @@
 # 🏛️ MobArenav2 — Master Architectural Specification & Developer Handover Guide
 
 > **Target Audience:** Core Developers, Maintainers, and Autonomous AI Agents (Claude, DeepSeek, Cursor, Windsurf).  
-> **Plugin Version:** `v8.4.5`  
+> **Plugin Version:** `v8.4.10`  
 > **Target Platform:** Paper / Purpur 1.21.4 (Java 21 / 25)  
 > **Language Standards:** Java 21+ Virtual Threads & Modern Records, Bukkit/Adventure API, strictly English in-game text and documentation.
 
@@ -350,3 +350,74 @@ WAL mode allows non-blocking asynchronous reads and background writes without lo
    cmd /c "set JAVA_HOME=C:\Program Files\Java\jdk-25.0.4.1&& C:\apache-maven-3.9.16\bin\mvn.cmd clean package -DskipTests -o"
    ```
 4. **Preserve Thread Safety:** Never invoke Bukkit entity spawning or world block modifications asynchronously. Dispatch all world interactions to the primary thread via `Bukkit.getScheduler().runTask(plugin, () -> ...)`.
+
+---
+
+## 10. v8.4.7 Engineering Enhancements
+
+### 10.1 Zero-Delay Overclocked Core (`SUPER_OVERCLOCK`)
+Vanilla Minecraft imposes a 10-tick (0.5s) entity invulnerability window (`noDamageTicks`) whenever a living entity takes damage. Because `SuperOverclockUpgrade` sets `GENERIC_ATTACK_SPEED = 100.0`, players attack at 10–20+ CPS, but 9 out of 10 hits were previously absorbed by vanilla i-frames.
+In `v8.4.7`:
+- `CombatPipeline.handlePlayerAttackMobPipeline()` checks if the attacker wields `SUPER_OVERCLOCK`.
+- When active, it zeroes the target mob's damage ticks (`victim.setNoDamageTicks(0)` and `victim.setMaximumNoDamageTicks(0)`).
+- A 0-tick post-damage scheduler ensures the mob remains instantly receptive to subsequent spam attacks without dropped hits.
+- Configurable via `upgrades.yml`: `bypass-mob-i-frames: true` and `target-i-frame-ticks: 0`.
+
+### 10.2 YAML Line-Number Diagnostics
+- Fixed false-positive boss configuration error caused by validating non-boss root sections (`settings:`, `global:`, `metadata:`) in `bosses.yml`.
+- `InvalidConfigurationException` includes dynamic line-number locator (`findLineNumber`) reading YAML source lines directly to provide exact file, line number, and error details in console logs.
+
+### 10.3 Streamlined `/ma myupgrades` Chat Output
+- Upgrades are categorized cleanly into 3 sections:
+  1. `✦ ULTIMATE FUSIONS (N):`
+  2. `★ SUPER UPGRADES (N):`
+  3. `✔ NORMAL UPGRADES (N):`
+- Stripped duplicate prefixes (`[SUPER]`, `SUPER:`, `[ULTIMATE]`) from display names to prevent line-wrapping.
+- Badges formatted cleanly with compact level indicators and dynamic combat stats (e.g. `[714 Kills / +714% DMG]`).
+- Full hover tooltip tooltips retained via Adventure/Bungee `HoverEvent.showText()`.
+
+---
+
+## 11. v8.4.8 Architecture: Decoupled Match Summaries & Database Storage
+
+### 11.1 Problem Statement
+Previously, `Arena.onMatchEnd()` wrote all match statistics, MVP players, player UUIDs, and acquired roguelike upgrade cards directly into `arenas/<arena>.yml` (`last-match` and `last-match-summary`). This violated separation of concerns, bloated static arena blueprints with runtime logs, and risked comment loss upon automated disk flushes.
+
+### 11.2 Architectural Resolution
+1. **Pristine Arena Configs:** `arenas/*.yml` strictly contains static arena definitions (coords, boundaries, spawns, wave blueprints, boss settings).
+2. **Asynchronous Database Match History (`ma_match_history`):** Complete match summaries are serialized via `saveMatchHistoryAsync` into SQLite (WAL Mode) or MySQL.
+3. **In-Memory Cache (`memoryMatchSummary`):** `Arena.java` retains the latest match summary in RAM for 0ms retrieval by `MatchDetailGUI` and `/ma top`.
+4. **Auto-Migration on Load:** `ArenaManager.loadArenas()` detects any legacy `last-match` or `last-match-summary` in existing `.yml` files, migrates the record into the database, sets the in-memory cache, and strips the bloated sections from disk.
+
+---
+
+## 12. v8.4.9 Security Hardening Architecture
+
+### 12.1 `ArenaGuiHolder` & Anti-Title-Spoofing
+- **Typed Holder Identification:** All plugin menus use `ArenaGuiHolder` (`GuiType` enum: `SELECT_CLASS`, `SETUP_CLASS`, `ENDLESS_VOTE`, `MATCH_DETAIL`, `STANDARD_UPGRADES`, `SUPER_UPGRADES_VAULT`, `UPGRADE_SELECTION`, `FUSION_DRAFT`, `ULTIMATE_PREVIEW`, `SUPPLY_EDITOR`, `BACKUP_VIEWER`) or `ShopHolder` (`ShopGUI`). Title-string matching fallbacks have been completely removed.
+- **Click Rate Limiting & Drag Blocking:** `ArenaGuiHolder.tryConsumeClick(UUID, cooldownMs)` enforces per-player anti-spam delays (`120–150ms`), paired with `InventoryDragEvent` cancellation and top-inventory-only click validation.
+- **Upgrade Transaction Guards:** `UpgradeGUI` checks `profile.getPendingUpgradeChoices() > 0` and verifies active arena participation before applying upgrades or Vault rewards, blocking packet-spam duplication.
+
+### 12.2 Granular Permissions & Tab-Complete Privacy
+- `SubCommand.hasPermission(CommandSender, String)` enforces granular `mobarenav2.admin.*` and `mobarenav2.player.*` nodes with parent-wildcard fallback.
+- `ArenaCommand`, subcommand `onTabComplete`, and `HelpCommand` filter commands strictly by `hasPermission()`, preventing unauthorized players from enumerating admin subcommands or targets.
+
+### 12.3 Combat Rate Limiter, Input Sanitization & Safe Backup Recovery
+- **Overclock CPS Cap (`CombatPipeline`):** Direct `ENTITY_ATTACK` melee hits when `hitDelay <= 0` are capped per second via `OVERCLOCK_CPS_TRACKER` (`combat.overclock-max-cps`, default `20`), cleaned up on disconnect in `PlayerConnectionListener`.
+- **Path Traversal Prevention:** Arena names, class names, and supply IDs are validated against `^[a-zA-Z0-9_-]+$` prior to file/config access; class potion effect inputs verify `PotionEffectType` validity and clamp levels to `1–25`.
+- **Admin Backup Retrieval (`InventoryBackupManager`):** `/ma inv <player>` (`BACKUP_VIEWER`) locks control bar slots `45–53`, permits admins to retrieve/edit slots `0–44` with file sync on close (`syncBackupFromGUI`), and provides a one-click **RETURN INVENTORY** refund button (slot `49`).
+
+---
+
+## 13. v8.4.10 Modular Upgrade Engine Refactoring
+
+### 13.1 Package Separation (`upgrade/`)
+- `upgrade/model/`: Pure data contracts (`UpgradeTier`, `UpgradeCategory`, `ClassRole`, `UpgradeDefinition`, `FusionRecipeSpec`, `MaxedOutCard`, `WaveDraftRule`).
+- `upgrade/config/`: `UpgradeConfigLoader` (recursive scanner across `upgrades/{normal,super,fusion}/`), `UpgradeLoreFormatter` (`%stat:<key>%` / `%side:<key>%`), `UpgradeRuleService`, `UpgradeSlotService`.
+- `upgrade/service/`: `UpgradeRollEngine` (ClassRole weighting, Super replacement eligibility, pity), `UpgradeApplierService` (`Normal -> Super` in-place swap, overcap cards), `FusionService` (YAML recipes, max-level enforcement, slot compression).
+- `upgrade/gui/`: Thin UI views (`StandardDirectoryGUI`, `SuperVaultGUI`, `FusionAlmanacGUI`, `FusionDraftMenu`, `UpgradeDraftGUI`, `UpgradeGuiListener`).
+- `upgrade/handler/{generic,normal,super_upgrade,fusion}/`: 40 Normal + 10 Super + 26 Fusion + 2 Generic handlers (`super_upgrade` avoids Java's reserved `super` keyword).
+
+### 13.2 Combat Integration
+- `UpgradeCombatListener` decouples `ProjectileLaunchEvent`, `PlayerItemDamageEvent`, `EntityRegainHealthEvent`, `EntityDamageEvent` (environmental/fall), and `EntityPotionEffectEvent` (debuff reduction) into `UpgradeRegistry`.
+- `SupportMobService.tickHealerAura()` checks `MA_ANTI_HEAL_REDUCTION` / `MA_ANTI_HEAL_EXPIRY` metadata applied by `Viper's Fang`, `Manticore Venom`, and `Bloodletter's Fang`.

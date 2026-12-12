@@ -386,28 +386,28 @@ public class ShopGUI implements Listener {
 
     @EventHandler(priority = EventPriority.HIGHEST)
     public void onShopInventoryClick(InventoryClickEvent event) {
-        boolean isShopGUI = event.getInventory().getHolder() instanceof ShopHolder;
-
-        if (!isShopGUI) {
-            String title = event.getView().getTitle();
-            if (title.contains("MOBARENA GLOBAL SHOP") || title.contains("STATS") || title.contains("ABILITIES") || title.contains("UTILITIES") || title.contains("SHOP") || title.contains("GUIDE")) {
-                isShopGUI = true;
-            }
+        if (!(event.getInventory().getHolder() instanceof ShopHolder)) {
+            return;
         }
 
-        if (isShopGUI) {
-            // UNCONDITIONAL CANCEL TO PREVENT ITEM STEALING / TAKING
-            event.setCancelled(true);
+        // UNCONDITIONAL CANCEL TO PREVENT ITEM STEALING / TAKING
+        event.setCancelled(true);
 
-            if (event.getClickedInventory() == null || event.getClickedInventory() != event.getView().getTopInventory()) {
-                return;
-            }
+        if (event.getClickedInventory() == null || event.getClickedInventory() != event.getView().getTopInventory()) {
+            return;
+        }
 
-            if (event.getCurrentItem() == null || event.getCurrentItem().getType() == Material.AIR || !event.getCurrentItem().hasItemMeta()) {
-                return;
-            }
+        if (event.getCurrentItem() == null || event.getCurrentItem().getType() == Material.AIR || !event.getCurrentItem().hasItemMeta()) {
+            return;
+        }
 
-            if (!(event.getWhoClicked() instanceof Player player)) return;
+        if (!(event.getWhoClicked() instanceof Player player)) return;
+
+        if (!vn.meowchan12.mobarenav2.arena.ArenaGuiHolder.tryConsumeClick(player.getUniqueId(), 150L)) {
+            return;
+        }
+
+        {
 
             ItemStack current = event.getCurrentItem();
             ItemMeta meta = current.getItemMeta();

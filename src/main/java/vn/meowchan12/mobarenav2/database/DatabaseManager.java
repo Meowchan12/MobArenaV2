@@ -1,6 +1,7 @@
 package vn.meowchan12.mobarenav2.database;
 
 import org.bukkit.Bukkit;
+import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.configuration.file.YamlConfiguration;
 import vn.meowchan12.mobarenav2.MobArenav2;
 import vn.meowchan12.mobarenav2.shop.model.PlayerShopData;
@@ -175,6 +176,40 @@ public class DatabaseManager {
                     );
                     """;
                 stmt.executeUpdate(recordsTable);
+
+                // [v8.4.8]: Arena match history table (Decoupled from arena YAML config)
+                String historyTable = databaseType.equals("SQLITE") ?
+                    """
+                    CREATE TABLE IF NOT EXISTS ma_match_history (
+                        id INTEGER PRIMARY KEY AUTOINCREMENT,
+                        arena_name VARCHAR(64),
+                        wave INT DEFAULT 0,
+                        max_waves INT DEFAULT 0,
+                        is_endless BOOLEAN DEFAULT 0,
+                        duration_seconds BIGINT DEFAULT 0,
+                        duration_formatted VARCHAR(32),
+                        started_at VARCHAR(32),
+                        ended_at VARCHAR(32),
+                        summary_data TEXT,
+                        recorded_at BIGINT DEFAULT 0
+                    );
+                    """ :
+                    """
+                    CREATE TABLE IF NOT EXISTS ma_match_history (
+                        id INT AUTO_INCREMENT PRIMARY KEY,
+                        arena_name VARCHAR(64),
+                        wave INT DEFAULT 0,
+                        max_waves INT DEFAULT 0,
+                        is_endless BOOLEAN DEFAULT 0,
+                        duration_seconds BIGINT DEFAULT 0,
+                        duration_formatted VARCHAR(32),
+                        started_at VARCHAR(32),
+                        ended_at VARCHAR(32),
+                        summary_data TEXT,
+                        recorded_at BIGINT DEFAULT 0
+                    );
+                    """;
+                stmt.executeUpdate(historyTable);
             }
         }
     }
@@ -479,6 +514,77 @@ public class DatabaseManager {
                 }
             }
         }
+    }
+
+    // ==========================================
+    // [v8.4.8]: MATCH HISTORY STORAGE & RETRIEVAL
+    // ==========================================
+    public CompletableFuture<Void> saveMatchHistoryAsync(String arenaName, ConfigurationSection summarySec) {
+        if (!initialized || summarySec == null) return CompletableFuture.completedFuture(null);
+
+        return CompletableFuture.runAsync(() -> {
+            YamlConfiguration yaml = new YamlConfiguration();
+            for (String key : summarySec.getKeys(true)) {
+                yaml.set(key, summarySec.get(key));
+            }
+            String summaryData = yaml.saveToString();
+
+            int wave = summarySec.getInt("wave", 0);
+            int maxWaves = summarySec.getInt("max-waves", 0);
+            boolean isEndless = summarySec.getBoolean("endless", summarySec.getBoolean("is-endless", false));
+            long durationSec = summarySec.getLong("duration-seconds", 0L);
+            String durationStr = summarySec.getString("duration", "00:00:00");
+            String startedAt = summarySec.getString("started-at", "Unknown");
+            String endedAt = summarySec.getString("ended-at", "Unknown");
+            long now = System.currentTimeMillis();
+
+            String sql = "INSERT INTO ma_match_history (arena_name, wave, max_waves, is_endless, duration_seconds, duration_formatted, started_at, ended_at, summary_data, recorded_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
+            try (Connection conn = getConnection()) {
+                if (conn == null) return;
+                try (PreparedStatement ps = conn.prepareStatement(sql)) {
+                    ps.setString(1, arenaName);
+                    ps.setInt(2, wave);
+                    ps.setInt(3, maxWaves);
+                    ps.setBoolean(4, isEndless);
+                    ps.setLong(5, durationSec);
+                    ps.setString(6, durationStr);
+                    ps.setString(7, startedAt);
+                    ps.setString(8, endedAt);
+                    ps.setString(9, summaryData);
+                    ps.setLong(10, now);
+                    ps.executeUpdate();
+                }
+            } catch (SQLException ex) {
+                plugin.getLogger().log(Level.WARNING, "[MobArenav2] Failed to save match history to database for " + arenaName + ": " + ex.getMessage(), ex);
+            }
+        });
+    }
+
+    public CompletableFuture<ConfigurationSection> loadLatestMatchSummary(String arenaName) {
+        if (!initialized) return CompletableFuture.completedFuture(null);
+
+        return CompletableFuture.supplyAsync(() -> {
+            String sql = "SELECT summary_data FROM ma_match_history WHERE arena_name = ? ORDER BY id DESC LIMIT 1";
+            try (Connection conn = getConnection()) {
+                if (conn == null) return null;
+                try (PreparedStatement ps = conn.prepareStatement(sql)) {
+                    ps.setString(1, arenaName);
+                    try (ResultSet rs = ps.executeQuery()) {
+                        if (rs.next()) {
+                            String raw = rs.getString("summary_data");
+                            if (raw != null && !raw.isEmpty()) {
+                                YamlConfiguration yaml = new YamlConfiguration();
+                                yaml.loadFromString(raw);
+                                return yaml;
+                            }
+                        }
+                    }
+                }
+            } catch (Exception ex) {
+                plugin.getLogger().log(Level.WARNING, "[MobArenav2] Failed to load latest match summary from database for " + arenaName + ": " + ex.getMessage(), ex);
+            }
+            return null;
+        });
     }
 
     public void close() {

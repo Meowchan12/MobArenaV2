@@ -4,35 +4,37 @@ import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Player;
 import org.bukkit.event.entity.EntityDamageByEntityEvent;
 import org.bukkit.event.entity.EntityDamageEvent;
+import org.bukkit.event.entity.EntityRegainHealthEvent;
+import org.bukkit.event.entity.ProjectileLaunchEvent;
+import org.bukkit.event.player.PlayerItemDamageEvent;
 import vn.meowchan12.mobarenav2.MobArenav2;
 import vn.meowchan12.mobarenav2.arena.Arena;
 import vn.meowchan12.mobarenav2.arena.ArenaPlayerProfile;
 import vn.meowchan12.mobarenav2.manager.UpgradeManager.UpgradeData;
-import vn.meowchan12.mobarenav2.upgrade.handler.*;
+import vn.meowchan12.mobarenav2.upgrade.handler.fusion.*;
+import vn.meowchan12.mobarenav2.upgrade.handler.generic.CommandUpgrade;
+import vn.meowchan12.mobarenav2.upgrade.handler.generic.PotionEffectUpgrade;
+import vn.meowchan12.mobarenav2.upgrade.handler.normal.*;
+import vn.meowchan12.mobarenav2.upgrade.handler.super_upgrade.*;
 
 import java.util.Collection;
+import java.util.HashSet;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
- * Bộ quản lý và điều phối trung tâm cho toàn bộ Roguelike Upgrades trong MobArenav2.
- * Cho phép tra cứu O(1), đăng ký linh hoạt theo Strategy Pattern và điều phối sự kiện
- * tới từng UpgradeHandler tương ứng một cách an toàn, độc lập.
+ * [v8.4.10 REFACTOR]: Centralized O(1) UpgradeHandler registry and safe lifecycle dispatcher.
+ * Organized cleanly across Generic, Normal (40), Super (10), and Fusion (26) tiers.
  */
 public class UpgradeRegistry {
 
     private final MobArenav2 plugin;
     private final Map<String, UpgradeHandler> handlers = new ConcurrentHashMap<>();
 
-    // Anti-recursion thread guards to prevent cascading proc loops (e.g. Cleave -> Attack -> Cleave)
     private static final ThreadLocal<Boolean> IS_DISPATCHING_ATTACK = ThreadLocal.withInitial(() -> false);
     private static final ThreadLocal<Boolean> IS_DISPATCHING_DEFEND = ThreadLocal.withInitial(() -> false);
     private static final ThreadLocal<Boolean> IS_DISPATCHING_KILL = ThreadLocal.withInitial(() -> false);
 
-    /**
-     * Checks if any upgrade handler is actively executing on the current thread.
-     * Prevents secondary proc damage from triggering further offensive or defensive upgrades.
-     */
     public static boolean isDispatchingAny() {
         return IS_DISPATCHING_ATTACK.get() || IS_DISPATCHING_DEFEND.get() || IS_DISPATCHING_KILL.get();
     }
@@ -42,159 +44,134 @@ public class UpgradeRegistry {
         registerDefaultHandlers();
     }
 
-    /**
-     * Đăng ký toàn bộ 25 UpgradeHandler mặc định của hệ thống.
-     */
     public void registerDefaultHandlers() {
-        registerHandler(new WarriorMightUpgrade());
-        registerHandler(new CriticalStrikeUpgrade());
-        registerHandler(new AdrenalineRushUpgrade());
-        registerHandler(new TitanHeartUpgrade());
-        registerHandler(new IronSkinUpgrade());
-        registerHandler(new PhantomBarrierUpgrade());
-        registerHandler(new VampiricStrikeUpgrade());
-        registerHandler(new SoulHarvesterUpgrade());
-        registerHandler(new SwiftWindUpgrade());
-        registerHandler(new MidasTouchUpgrade());
-        registerHandler(new BerserkersPactUpgrade());
-        registerHandler(new GamblersDiceUpgrade());
-        registerHandler(new InstantHealUpgrade());
-        registerHandler(new BloodlustUpgrade());
-        registerHandler(new SecondWindUpgrade());
-        registerHandler(new ThornsAuraUpgrade());
-        registerHandler(new ElementalInfusionUpgrade());
-        registerHandler(new ArmorPiercingUpgrade());
-        registerHandler(new SoulOrbUpgrade());
-        registerHandler(new SuperExecutionerUpgrade());
-        registerHandler(new SuperAegisUpgrade());
-        registerHandler(new SuperOverclockUpgrade());
-        registerHandler(new SuperNovaUpgrade());
-        registerHandler(new SlaughterhouseEngineUpgrade());
-        registerHandler(new MirrorOfRetributionUpgrade());
-        registerHandler(new HephaestusBlessingUpgrade(plugin));
-        registerHandler(new ExtendedReachUpgrade());
-        registerHandler(new PredatorEyeUpgrade());
-        registerHandler(new AlchemicalQuiverUpgrade());
-        registerHandler(new GravitySingularityUpgrade(plugin));
-        registerHandler(new PhantomDecoyUpgrade(plugin));
-        registerHandler(new SoulTetherUpgrade());
-        registerHandler(new PotionEffectUpgrade());
-        registerHandler(new CommandUpgrade());
-
-        // Aliases hỗ trợ tương thích ngược và cấu hình linh hoạt
-        if (hasHandler("CRITICAL_CHANCE")) handlers.put("CRITICAL_STRIKE", getHandler("CRITICAL_CHANCE"));
-        if (hasHandler("ECO_MULTIPLIER")) handlers.put("MIDAS_TOUCH", getHandler("ECO_MULTIPLIER"));
-        if (hasHandler("GLASS_CANNON")) handlers.put("BERSERKERS_PACT", getHandler("GLASS_CANNON"));
-        if (hasHandler("MAX_HEALTH")) handlers.put("TITAN_HEART", getHandler("MAX_HEALTH"));
-        if (hasHandler("DAMAGE_REDUCTION")) handlers.put("IRON_SKIN", getHandler("DAMAGE_REDUCTION"));
-        if (hasHandler("WAVE_SHIELD")) handlers.put("PHANTOM_BARRIER", getHandler("WAVE_SHIELD"));
-        if (hasHandler("THORNS_AURA")) {
-            handlers.put("SPIKE_RETALIATION", getHandler("THORNS_AURA"));
-            handlers.put("QUILL_BURST", getHandler("THORNS_AURA"));
-        }
-        if (hasHandler("ELEMENTAL_INFUSION")) handlers.put("ELEMENTAL_STRIKE", getHandler("ELEMENTAL_INFUSION"));
-        if (hasHandler("ARMOR_PIERCING")) handlers.put("ARMOR_SHREDDER", getHandler("ARMOR_PIERCING"));
-        if (hasHandler("HASTE_EFFECT")) {
-            handlers.put("FRENZY_STRIKES", getHandler("HASTE_EFFECT"));
-            handlers.put("ATTACK_SPEED_BOOST", getHandler("HASTE_EFFECT"));
-            handlers.put("ADRENALINE_RUSH", getHandler("HASTE_EFFECT"));
-        }
-        if (hasHandler("SOUL_ORB")) {
-            handlers.put("SOUL_MAGNETISM", getHandler("SOUL_ORB"));
-            handlers.put("SOUL_COLLECTOR", getHandler("SOUL_ORB"));
-        }
-        if (hasHandler("HEAL_ON_KILL")) {
-            handlers.put("SOUL_HARVESTER", getHandler("HEAL_ON_KILL"));
-        }
-        if (hasHandler("SPEED_BOOST")) {
-            handlers.put("SWIFT_WIND", getHandler("SPEED_BOOST"));
-        }
-        if (hasHandler("SUPER_KILL_SCALING")) {
-            handlers.put("SLAUGHTERHOUSE_ENGINE", getHandler("SUPER_KILL_SCALING"));
-            handlers.put("SUPER_SLAUGHTERHOUSE", getHandler("SUPER_KILL_SCALING"));
-        }
-        if (hasHandler("PREDATOR_EYE")) handlers.put("EXECUTE_AMPLIFIER", getHandler("PREDATOR_EYE"));
-        if (hasHandler("BOW_POTION_INFUSION")) handlers.put("ALCHEMICAL_QUIVER", getHandler("BOW_POTION_INFUSION"));
-        if (hasHandler("CROWD_CONTROL_VORTEX")) handlers.put("GRAVITY_SINGULARITY", getHandler("CROWD_CONTROL_VORTEX"));
-        if (hasHandler("STEALTH_TAUNT")) handlers.put("PHANTOM_DECOY", getHandler("STEALTH_TAUNT"));
-        if (hasHandler("DAMAGE_SHARING_LINK")) handlers.put("SOUL_TETHER", getHandler("DAMAGE_SHARING_LINK"));
-        if (hasHandler("EXTENDED_REACH")) {
-            handlers.put("ATTACK_RANGE", getHandler("EXTENDED_REACH"));
-            handlers.put("LONG_REACH", getHandler("EXTENDED_REACH"));
-        }
-        if (hasHandler("SUPER_TRUE_REFLECT")) {
-            handlers.put("MIRROR_OF_RETRIBUTION", getHandler("SUPER_TRUE_REFLECT"));
-            handlers.put("SUPER_RETRIBUTION", getHandler("SUPER_TRUE_REFLECT"));
-        }
-        if (hasHandler("SUPER_EXECUTE")) {
-            handlers.put("SUPER_EXECUTIONER", getHandler("SUPER_EXECUTE"));
-        }
-        if (hasHandler("SUPER_REVIVE")) {
-            handlers.put("SUPER_AEGIS", getHandler("SUPER_REVIVE"));
-        }
-        if (hasHandler("SUPER_AUTO_STRIKE")) {
-            handlers.put("SUPER_NOVA", getHandler("SUPER_AUTO_STRIKE"));
-        }
-        if (hasHandler("HEPHAESTUS_BLESSING")) {
-            handlers.put("SUPER_HEPHAESTUS", getHandler("HEPHAESTUS_BLESSING"));
-            handlers.put("HEPHAESTUS", getHandler("HEPHAESTUS_BLESSING"));
-        }
+        registerGenericHandlers();
+        registerNormalHandlers();
+        registerSuperHandlers();
+        registerFusionHandlers();
     }
 
-    /**
-     * Đăng ký một UpgradeHandler mới vào hệ thống.
-     *
-     * @param handler Bộ xử lý nâng cấp cần đăng ký
-     */
+    private void registerGenericHandlers() {
+        registerHandler(new PotionEffectUpgrade());
+        registerHandler(new CommandUpgrade());
+    }
+
+    private void registerNormalHandlers() {
+        // Vanguard & Offense (#1 - #8)
+        registerHandler(new KeenEdgeUpgrade());
+        registerHandler(new HeartseekerUpgrade());
+        registerHandler(new RelentlessFlurryUpgrade());
+        registerHandler(new LongarmHalberdUpgrade());
+        registerHandler(new ExecutionersTollUpgrade());
+        registerHandler(new SunderArmorUpgrade());
+        registerHandler(new CraterSlamUpgrade());
+        registerHandler(new DuelistsRiposteUpgrade());
+
+        // Marksman & Tactical Range (#9 - #16)
+        registerHandler(new WindforceBowstringUpgrade());
+        registerHandler(new SplinterBoltUpgrade());
+        registerHandler(new BodkinPiercerUpgrade());
+        registerHandler(new QuicksilverQuiverUpgrade());
+        registerHandler(new FalconryMarkUpgrade());
+        registerHandler(new PinningShotUpgrade());
+        registerHandler(new ShatterflaskUpgrade());
+        registerHandler(new RicochetCoinUpgrade());
+
+        // Bulwark & Survivability (#17 - #24)
+        registerHandler(new OakheartVitalityUpgrade());
+        registerHandler(new DwarvenPlateUpgrade());
+        registerHandler(new AegisPlatingUpgrade());
+        registerHandler(new CrimsonLeechUpgrade());
+        registerHandler(new PhoenixEmberUpgrade());
+        registerHandler(new SpikedPauldronsUpgrade());
+        registerHandler(new BastionStanceUpgrade());
+        registerHandler(new GritAndMarrowUpgrade());
+
+        // Alchemy, Elements & Control (#25 - #32)
+        registerHandler(new CinderbladeUpgrade());
+        registerHandler(new RimefrostSealUpgrade());
+        registerHandler(new ArcCoilUpgrade());
+        registerHandler(new VipersFangUpgrade());
+        registerHandler(new GravityWellUpgrade());
+        registerHandler(new HexbreakerSigilUpgrade());
+        registerHandler(new SoulLinkUpgrade());
+        registerHandler(new ShockwaveTotemUpgrade());
+
+        // Utility, Mobility, Support & Economy (#33 - #40)
+        registerHandler(new GaleStrideUpgrade());
+        registerHandler(new PhantomStepUpgrade());
+        registerHandler(new FieldMedicsLanternUpgrade());
+        registerHandler(new WarlordsBannerUpgrade());
+        registerHandler(new MidasPurseUpgrade());
+        registerHandler(new TinkerersWhetstoneUpgrade());
+        registerHandler(new ScavengersCharmUpgrade());
+        registerHandler(new FortunesCoinUpgrade());
+    }
+
+    private void registerSuperHandlers() {
+        registerHandler(new SuperKeenEdgeUpgrade());
+        registerHandler(new SuperHeartseekerUpgrade());
+        registerHandler(new SuperOverclockedFlurryUpgrade());
+        registerHandler(new SuperWindforceBowstringUpgrade());
+        registerHandler(new SuperExecutionersTollUpgrade());
+        registerHandler(new SuperDwarvenPlateUpgrade());
+        registerHandler(new SuperCrimsonLeechUpgrade());
+        registerHandler(new SuperPhoenixEmberUpgrade());
+        registerHandler(new SuperArcCoilUpgrade());
+        registerHandler(new SuperTinkerersBlessingUpgrade());
+    }
+
+    private void registerFusionHandlers() {
+        // Normal + Normal Fusions (#1 - #20)
+        registerHandler(new FusionLonginusHalberdUpgrade());
+        registerHandler(new FusionMercilessEdgeUpgrade());
+        registerHandler(new FusionTempestWaltzUpgrade());
+        registerHandler(new FusionCorrosionMaulUpgrade());
+        registerHandler(new FusionEarthshakerTremorUpgrade());
+        registerHandler(new FusionRoyalGuardUpgrade());
+        registerHandler(new FusionBallistaLongbowUpgrade());
+        registerHandler(new FusionTrickshotArsenalUpgrade());
+        registerHandler(new FusionRangersSnareUpgrade());
+        registerHandler(new FusionManticoreVenomUpgrade());
+        registerHandler(new FusionGraniteColossusUpgrade());
+        registerHandler(new FusionMirrorBulwarkUpgrade());
+        registerHandler(new FusionUndyingThirstUpgrade());
+        registerHandler(new FusionAshenHeartUpgrade());
+        registerHandler(new FusionGlacialVortexUpgrade());
+        registerHandler(new FusionStormbinderChainsUpgrade());
+        registerHandler(new FusionMirageCloakUpgrade());
+        registerHandler(new FusionCommandersStandardUpgrade());
+        registerHandler(new FusionGoldenLedgerUpgrade());
+        registerHandler(new FusionArtificersSatchelUpgrade());
+
+        // Super + Normal Prestige Fusions (#21 - #26)
+        registerHandler(new FusionWorldsplitterUpgrade());
+        registerHandler(new FusionThunderfuryUpgrade());
+        registerHandler(new FusionCycloneGreatbowUpgrade());
+        registerHandler(new FusionDeathScytheUpgrade());
+        registerHandler(new FusionMithrilBastionUpgrade());
+        registerHandler(new FusionBloodlettersFangUpgrade());
+    }
+
     public void registerHandler(UpgradeHandler handler) {
         if (handler == null || handler.getType() == null) return;
         handlers.put(handler.getType().toUpperCase(), handler);
     }
 
-    /**
-     * Lấy UpgradeHandler theo type.
-     *
-     * @param type Tên loại nâng cấp (không phân biệt hoa thường)
-     * @return UpgradeHandler tương ứng hoặc null nếu chưa đăng ký
-     */
     public UpgradeHandler getHandler(String type) {
-        if (type == null) return null;
-        return handlers.get(type.toUpperCase());
+        return (type != null) ? handlers.get(type.toUpperCase()) : null;
     }
 
-    /**
-     * Kiểm tra xem một loại nâng cấp đã được đăng ký hay chưa.
-     *
-     * @param type Tên loại nâng cấp
-     * @return true nếu đã đăng ký
-     */
     public boolean hasHandler(String type) {
         return type != null && handlers.containsKey(type.toUpperCase());
     }
 
-    /**
-     * Lấy UpgradeHandler theo type hoặc theo ID của cấu hình.
-     *
-     * @param data Dữ liệu nâng cấp
-     * @return UpgradeHandler tương ứng hoặc null nếu chưa đăng ký
-     */
     public UpgradeHandler resolveHandler(UpgradeData data) {
         if (data == null) return null;
-        UpgradeHandler handler = getHandler(data.type);
-        if (handler == null && data.id != null) {
-            handler = getHandler(data.id);
-        }
-        return handler;
+        UpgradeHandler h = getHandler(data.type);
+        return (h != null) ? h : getHandler(data.id);
     }
 
-    /**
-     * Điều phối sự kiện khi người chơi chọn hoặc thăng cấp nâng cấp trong GUI.
-     *
-     * @param player   Người chơi nhận nâng cấp
-     * @param newLevel Cấp độ mới
-     * @param data     Dữ liệu nâng cấp
-     * @param arena    Đấu trường hiện tại
-     */
     public void dispatchApply(Player player, int newLevel, UpgradeData data, Arena arena) {
         if (player == null || data == null || arena == null) return;
         UpgradeHandler handler = resolveHandler(data);
@@ -202,72 +179,69 @@ public class UpgradeRegistry {
             try {
                 handler.onApply(player, newLevel, data, arena);
             } catch (Exception e) {
-                plugin.getLogger().severe("[MobArenav2] Error applying upgrade " + data.id + " (" + data.type + "): " + e.getMessage());
-                e.printStackTrace();
+                plugin.getLogger().severe("[MobArenav2] Error applying upgrade " + data.id + ": " + e.getMessage());
             }
         }
     }
 
-    /**
-     * Điều phối sự kiện bắt đầu Wave mới cho người chơi.
-     * Duyệt qua các nâng cấp mà người chơi đang sở hữu trong hồ sơ và gọi onWaveStart.
-     *
-     * @param player Người chơi
-     * @param arena  Đấu trường hiện tại
-     */
     public void dispatchWaveStart(Player player, Arena arena) {
         if (player == null || arena == null) return;
         ArenaPlayerProfile profile = arena.getPlayerProfiles().get(player.getUniqueId());
         if (profile == null) return;
 
         for (Map.Entry<String, Integer> entry : profile.getOwnedUpgrades().entrySet()) {
-            String upgradeId = entry.getKey();
             int level = entry.getValue();
             if (level <= 0) continue;
-
-            UpgradeData data = plugin.getUpgradeManager().getUpgradeData(upgradeId);
-            UpgradeHandler handler = (data != null) ? resolveHandler(data) : getHandler(upgradeId);
+            UpgradeData data = plugin.getUpgradeManager().getUpgradeData(entry.getKey());
+            UpgradeHandler handler = (data != null) ? resolveHandler(data) : getHandler(entry.getKey());
             if (handler != null) {
                 try {
                     handler.onWaveStart(player, level, arena, data);
                 } catch (Exception e) {
-                    plugin.getLogger().warning("[MobArenav2] Error in onWaveStart for " + (data != null ? data.type : upgradeId) + ": " + e.getMessage());
+                    plugin.getLogger().warning("[MobArenav2] Error in onWaveStart for " + entry.getKey() + ": " + e.getMessage());
                 }
             }
         }
     }
 
-    /**
-     * Điều phối sự kiện người chơi gây sát thương lên quái vật hoặc Boss.
-     *
-     * @param event  Sự kiện EntityDamageByEntityEvent
-     * @param player Người chơi tấn công
-     * @param victim Quái vật hoặc Boss bị tấn công
-     * @param arena  Đấu trường hiện tại
-     */
+    public void dispatchWaveEnd(Player player, Arena arena) {
+        if (player == null || arena == null) return;
+        ArenaPlayerProfile profile = arena.getPlayerProfiles().get(player.getUniqueId());
+        if (profile == null) return;
+
+        for (Map.Entry<String, Integer> entry : profile.getOwnedUpgrades().entrySet()) {
+            int level = entry.getValue();
+            if (level <= 0) continue;
+            UpgradeData data = plugin.getUpgradeManager().getUpgradeData(entry.getKey());
+            UpgradeHandler handler = (data != null) ? resolveHandler(data) : getHandler(entry.getKey());
+            if (handler != null) {
+                try {
+                    handler.onWaveEnd(player, level, arena, data);
+                } catch (Exception e) {
+                    plugin.getLogger().warning("[MobArenav2] Error in onWaveEnd for " + entry.getKey() + ": " + e.getMessage());
+                }
+            }
+        }
+    }
+
     public void dispatchAttack(EntityDamageByEntityEvent event, Player player, LivingEntity victim, Arena arena) {
         if (player == null || victim == null || arena == null) return;
-        if (IS_DISPATCHING_ATTACK.get() || IS_DISPATCHING_DEFEND.get()) {
-            return; // Anti-recursion: Procs cannot proc procs
-        }
+        if (IS_DISPATCHING_ATTACK.get() || IS_DISPATCHING_DEFEND.get()) return;
 
         IS_DISPATCHING_ATTACK.set(true);
         try {
             ArenaPlayerProfile profile = arena.getPlayerProfiles().get(player.getUniqueId());
             if (profile == null) return;
-
             for (Map.Entry<String, Integer> entry : profile.getOwnedUpgrades().entrySet()) {
-                String upgradeId = entry.getKey();
                 int level = entry.getValue();
                 if (level <= 0) continue;
-
-                UpgradeData data = plugin.getUpgradeManager().getUpgradeData(upgradeId);
-                UpgradeHandler handler = (data != null) ? resolveHandler(data) : getHandler(upgradeId);
+                UpgradeData data = plugin.getUpgradeManager().getUpgradeData(entry.getKey());
+                UpgradeHandler handler = (data != null) ? resolveHandler(data) : getHandler(entry.getKey());
                 if (handler != null) {
                     try {
                         handler.onAttack(event, player, victim, level, arena, data);
                     } catch (Exception e) {
-                        plugin.getLogger().warning("[MobArenav2] Error in onAttack for " + (data != null ? data.type : upgradeId) + ": " + e.getMessage());
+                        plugin.getLogger().warning("[MobArenav2] Error in onAttack for " + entry.getKey() + ": " + e.getMessage());
                     }
                 }
             }
@@ -276,37 +250,24 @@ public class UpgradeRegistry {
         }
     }
 
-    /**
-     * Điều phối sự kiện người chơi chịu đòn từ quái vật hoặc môi trường.
-     *
-     * @param event   Sự kiện EntityDamageEvent
-     * @param player  Người chơi chịu đòn
-     * @param damager Kẻ tấn công
-     * @param arena   Đấu trường hiện tại
-     */
     public void dispatchDefend(EntityDamageEvent event, Player player, LivingEntity damager, Arena arena) {
         if (player == null || arena == null) return;
-        if (IS_DISPATCHING_DEFEND.get()) {
-            return; // Anti-recursion: Defend procs cannot cascade
-        }
+        if (IS_DISPATCHING_DEFEND.get()) return;
 
         IS_DISPATCHING_DEFEND.set(true);
         try {
             ArenaPlayerProfile profile = arena.getPlayerProfiles().get(player.getUniqueId());
             if (profile == null) return;
-
             for (Map.Entry<String, Integer> entry : profile.getOwnedUpgrades().entrySet()) {
-                String upgradeId = entry.getKey();
                 int level = entry.getValue();
                 if (level <= 0) continue;
-
-                UpgradeData data = plugin.getUpgradeManager().getUpgradeData(upgradeId);
-                UpgradeHandler handler = (data != null) ? resolveHandler(data) : getHandler(upgradeId);
+                UpgradeData data = plugin.getUpgradeManager().getUpgradeData(entry.getKey());
+                UpgradeHandler handler = (data != null) ? resolveHandler(data) : getHandler(entry.getKey());
                 if (handler != null) {
                     try {
                         handler.onDefend(event, player, damager, level, arena, data);
                     } catch (Exception e) {
-                        plugin.getLogger().warning("[MobArenav2] Error in onDefend for " + (data != null ? data.type : upgradeId) + ": " + e.getMessage());
+                        plugin.getLogger().warning("[MobArenav2] Error in onDefend for " + entry.getKey() + ": " + e.getMessage());
                     }
                 }
             }
@@ -315,36 +276,24 @@ public class UpgradeRegistry {
         }
     }
 
-    /**
-     * Điều phối sự kiện người chơi tiêu diệt quái vật hoặc Boss.
-     *
-     * @param player Người chơi tiêu diệt quái
-     * @param victim Quái vật vừa bị hạ gục
-     * @param arena  Đấu trường hiện tại
-     */
     public void dispatchKill(Player player, LivingEntity victim, Arena arena) {
         if (player == null || victim == null || arena == null) return;
-        if (IS_DISPATCHING_KILL.get()) {
-            return; // Anti-recursion: Kill procs cannot cascade
-        }
+        if (IS_DISPATCHING_KILL.get()) return;
 
         IS_DISPATCHING_KILL.set(true);
         try {
             ArenaPlayerProfile profile = arena.getPlayerProfiles().get(player.getUniqueId());
             if (profile == null) return;
-
             for (Map.Entry<String, Integer> entry : profile.getOwnedUpgrades().entrySet()) {
-                String upgradeId = entry.getKey();
                 int level = entry.getValue();
                 if (level <= 0) continue;
-
-                UpgradeData data = plugin.getUpgradeManager().getUpgradeData(upgradeId);
-                UpgradeHandler handler = (data != null) ? resolveHandler(data) : getHandler(upgradeId);
+                UpgradeData data = plugin.getUpgradeManager().getUpgradeData(entry.getKey());
+                UpgradeHandler handler = (data != null) ? resolveHandler(data) : getHandler(entry.getKey());
                 if (handler != null) {
                     try {
                         handler.onKill(player, victim, level, arena, data);
                     } catch (Exception e) {
-                        plugin.getLogger().warning("[MobArenav2] Error in onKill for " + (data != null ? data.type : upgradeId) + ": " + e.getMessage());
+                        plugin.getLogger().warning("[MobArenav2] Error in onKill for " + entry.getKey() + ": " + e.getMessage());
                     }
                 }
             }
@@ -353,15 +302,156 @@ public class UpgradeRegistry {
         }
     }
 
-    /**
-     * Điều phối dọn dẹp sạch sẽ khi người chơi chết, chuyển thành spectator, rời trận hoặc kết thúc arena.
-     *
-     * @param player Người chơi cần hoàn trả trạng thái
-     * @param arena  Đấu trường hiện tại
-     */
+    public void dispatchProjectileLaunch(ProjectileLaunchEvent event, Player player, Arena arena) {
+        if (player == null || arena == null) return;
+        ArenaPlayerProfile profile = arena.getPlayerProfiles().get(player.getUniqueId());
+        if (profile == null) return;
+        for (Map.Entry<String, Integer> entry : profile.getOwnedUpgrades().entrySet()) {
+            int level = entry.getValue();
+            if (level <= 0) continue;
+            UpgradeData data = plugin.getUpgradeManager().getUpgradeData(entry.getKey());
+            UpgradeHandler handler = (data != null) ? resolveHandler(data) : getHandler(entry.getKey());
+            if (handler != null) handler.onProjectileLaunch(event, player, level, arena, data);
+        }
+    }
+
+    public void dispatchItemDamage(PlayerItemDamageEvent event, Player player, Arena arena) {
+        if (player == null || arena == null) return;
+        ArenaPlayerProfile profile = arena.getPlayerProfiles().get(player.getUniqueId());
+        if (profile == null) return;
+        for (Map.Entry<String, Integer> entry : profile.getOwnedUpgrades().entrySet()) {
+            int level = entry.getValue();
+            if (level <= 0) continue;
+            UpgradeData data = plugin.getUpgradeManager().getUpgradeData(entry.getKey());
+            UpgradeHandler handler = (data != null) ? resolveHandler(data) : getHandler(entry.getKey());
+            if (handler != null) handler.onItemDamage(event, player, level, arena, data);
+        }
+    }
+
+    public void dispatchPlayerHeal(EntityRegainHealthEvent event, Player player, Arena arena) {
+        if (player == null || arena == null) return;
+        ArenaPlayerProfile profile = arena.getPlayerProfiles().get(player.getUniqueId());
+        if (profile == null) return;
+        for (Map.Entry<String, Integer> entry : profile.getOwnedUpgrades().entrySet()) {
+            int level = entry.getValue();
+            if (level <= 0) continue;
+            UpgradeData data = plugin.getUpgradeManager().getUpgradeData(entry.getKey());
+            UpgradeHandler handler = (data != null) ? resolveHandler(data) : getHandler(entry.getKey());
+            if (handler != null) handler.onPlayerHeal(event, player, level, arena, data);
+        }
+    }
+
+    public void dispatchEnvironmentalDamage(EntityDamageEvent event, Player player, Arena arena) {
+        if (player == null || arena == null) return;
+        ArenaPlayerProfile profile = arena.getPlayerProfiles().get(player.getUniqueId());
+        if (profile == null) return;
+        for (Map.Entry<String, Integer> entry : profile.getOwnedUpgrades().entrySet()) {
+            int level = entry.getValue();
+            if (level <= 0) continue;
+            UpgradeData data = plugin.getUpgradeManager().getUpgradeData(entry.getKey());
+            UpgradeHandler handler = (data != null) ? resolveHandler(data) : getHandler(entry.getKey());
+            if (handler != null) handler.onEnvironmentalDamage(event, player, level, arena, data);
+        }
+    }
+
+    public void dispatchShieldBlockOrDodge(Player player, LivingEntity attacker, Arena arena) {
+        if (player == null || arena == null) return;
+        ArenaPlayerProfile profile = arena.getPlayerProfiles().get(player.getUniqueId());
+        if (profile == null) return;
+        for (Map.Entry<String, Integer> entry : profile.getOwnedUpgrades().entrySet()) {
+            int level = entry.getValue();
+            if (level <= 0) continue;
+            UpgradeData data = plugin.getUpgradeManager().getUpgradeData(entry.getKey());
+            UpgradeHandler handler = (data != null) ? resolveHandler(data) : getHandler(entry.getKey());
+            if (handler != null) handler.onShieldBlockOrDodge(player, attacker, level, arena, data);
+        }
+    }
+
+    public double getTotalBonusDodge(Player player, Arena arena) {
+        if (player == null || arena == null) return 0.0;
+        ArenaPlayerProfile profile = arena.getPlayerProfiles().get(player.getUniqueId());
+        if (profile == null) return 0.0;
+        double total = 0.0;
+        for (Map.Entry<String, Integer> entry : profile.getOwnedUpgrades().entrySet()) {
+            int level = entry.getValue();
+            if (level <= 0) continue;
+            UpgradeData data = plugin.getUpgradeManager().getUpgradeData(entry.getKey());
+            UpgradeHandler handler = (data != null) ? resolveHandler(data) : getHandler(entry.getKey());
+            if (handler != null) total += handler.getBonusDodgeChance(player, level, arena, data);
+        }
+        return total;
+    }
+
+    public int getLowestMobIFrameTicks(Player player, Arena arena) {
+        if (player == null || arena == null) return -1;
+        ArenaPlayerProfile profile = arena.getPlayerProfiles().get(player.getUniqueId());
+        if (profile == null) return -1;
+        int best = -1;
+        for (Map.Entry<String, Integer> entry : profile.getOwnedUpgrades().entrySet()) {
+            int level = entry.getValue();
+            if (level <= 0) continue;
+            UpgradeData data = plugin.getUpgradeManager().getUpgradeData(entry.getKey());
+            UpgradeHandler handler = (data != null) ? resolveHandler(data) : getHandler(entry.getKey());
+            if (handler != null) {
+                int custom = handler.getCustomMobIFrameTicks(player, level, arena, data);
+                if (custom >= 0 && (best < 0 || custom < best)) {
+                    best = custom;
+                }
+            }
+        }
+        return best;
+    }
+
+    public double getTotalVaultMultiplierPercent(Player player, Arena arena) {
+        if (player == null || arena == null) return 0.0;
+        ArenaPlayerProfile profile = arena.getPlayerProfiles().get(player.getUniqueId());
+        if (profile == null) return 0.0;
+        double bonus = 0.0;
+        for (Map.Entry<String, Integer> entry : profile.getOwnedUpgrades().entrySet()) {
+            int level = entry.getValue();
+            if (level <= 0) continue;
+            UpgradeData data = plugin.getUpgradeManager().getUpgradeData(entry.getKey());
+            UpgradeHandler handler = (data != null) ? resolveHandler(data) : getHandler(entry.getKey());
+            if (handler != null) bonus += handler.getVaultMultiplierPercent(player, level, data);
+        }
+        return bonus;
+    }
+
+    public double getTotalLuckBonus(Player player, Arena arena) {
+        if (player == null || arena == null) return 0.0;
+        ArenaPlayerProfile profile = arena.getPlayerProfiles().get(player.getUniqueId());
+        if (profile == null) return 0.0;
+        double luck = 0.0;
+        for (Map.Entry<String, Integer> entry : profile.getOwnedUpgrades().entrySet()) {
+            int level = entry.getValue();
+            if (level <= 0) continue;
+            UpgradeData data = plugin.getUpgradeManager().getUpgradeData(entry.getKey());
+            UpgradeHandler handler = (data != null) ? resolveHandler(data) : getHandler(entry.getKey());
+            if (handler != null) luck += handler.getLuckBonus(player, level, data);
+        }
+        return luck;
+    }
+
+    public double getCombinedDebuffDurationMultiplier(Player player, Arena arena) {
+        if (player == null || arena == null) return 1.0;
+        ArenaPlayerProfile profile = arena.getPlayerProfiles().get(player.getUniqueId());
+        if (profile == null) return 1.0;
+        double mult = 1.0;
+        for (Map.Entry<String, Integer> entry : profile.getOwnedUpgrades().entrySet()) {
+            int level = entry.getValue();
+            if (level <= 0) continue;
+            UpgradeData data = plugin.getUpgradeManager().getUpgradeData(entry.getKey());
+            UpgradeHandler handler = (data != null) ? resolveHandler(data) : getHandler(entry.getKey());
+            if (handler != null) {
+                mult *= handler.getDebuffDurationMultiplier(player, level, data);
+            }
+        }
+        return Math.max(0.0, Math.min(1.0, mult));
+    }
+
     public void dispatchReset(Player player, Arena arena) {
         if (player == null) return;
-        for (UpgradeHandler handler : new java.util.HashSet<>(handlers.values())) {
+        for (UpgradeHandler handler : new HashSet<>(handlers.values())) {
             try {
                 handler.onReset(player, arena);
             } catch (Exception e) {
@@ -370,18 +460,10 @@ public class UpgradeRegistry {
         }
     }
 
-    /**
-     * Lấy toàn bộ các UpgradeHandler đã đăng ký.
-     *
-     * @return Collection các UpgradeHandler
-     */
     public Collection<UpgradeHandler> getRegisteredHandlers() {
         return handlers.values();
     }
 
-    /**
-     * Xóa toàn bộ handlers.
-     */
     public void clear() {
         handlers.clear();
     }

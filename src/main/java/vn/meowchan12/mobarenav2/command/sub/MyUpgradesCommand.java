@@ -1,5 +1,9 @@
 package vn.meowchan12.mobarenav2.command.sub;
 
+import net.md_5.bungee.api.chat.BaseComponent;
+import net.md_5.bungee.api.chat.ComponentBuilder;
+import net.md_5.bungee.api.chat.HoverEvent;
+import net.md_5.bungee.api.chat.TextComponent;
 import org.bukkit.Bukkit;
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
@@ -14,8 +18,13 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.Map;
-import java.util.stream.Collectors;
 
+/**
+ * [v8.4.7 REWORK]: Clean, Categorized, Non-Cluttered /ma myupgrades Chat System.
+ * - Categorized by Tier: Ultimate Fusions, Super Upgrades, Normal Upgrades.
+ * - Strips duplicate tags and prefixes (no more '★ [SUPER] ★ SUPER:').
+ * - Compact and non-wrapping status badges with full lore in Hover Tooltips.
+ */
 public class MyUpgradesCommand implements SubCommand {
 
     @Override
@@ -25,7 +34,7 @@ public class MyUpgradesCommand implements SubCommand {
 
     @Override
     public String getPermission() {
-        return "mobarenav2.player.join";
+        return "mobarenav2.player.myupgrades";
     }
 
     @Override
@@ -78,99 +87,148 @@ public class MyUpgradesCommand implements SubCommand {
         Map<String, Integer> owned = profile.getOwnedUpgrades();
 
         String title = targetPlayer.equals(player) ? "YOUR" : (targetPlayer.getName().toUpperCase() + "'S");
-        sender.sendMessage("§8§m----------------------------------");
+        sender.sendMessage("§8§m--------------------------------------------------");
         sender.sendMessage("§6§l✦ " + title + " ACTIVE MATCH UPGRADES ✦");
-        sender.sendMessage("§7Player: §f" + targetPlayer.getName() + " §8| §7Arena: §e" + arena.getName() + " §8| §7Class: §a" + (profile.getSelectedClass() != null ? profile.getSelectedClass() : "None"));
-        sender.sendMessage("§7Upgrade Slots: §b" + usedSlots + "§7/§b" + maxSlots);
-        sender.sendMessage("§8§m----------------------------------");
+        sender.sendMessage("§7Player: §f" + targetPlayer.getName() + " §8| §7Arena: §e" + arena.getName() + " §8| §7Class: §a" + (profile.getSelectedClass() != null ? profile.getSelectedClass() : "None") + " §8| §7Slots: §b" + usedSlots + "§7/§b" + maxSlots);
+        sender.sendMessage("§8§m--------------------------------------------------");
+
         if (owned == null || owned.isEmpty()) {
             sender.sendMessage("§7  No upgrades selected yet.");
-        } else {
-            for (Map.Entry<String, Integer> entry : owned.entrySet()) {
-                String upgradeId = entry.getKey();
-                UpgradeData data = plugin.getUpgradeManager().getUpgradeData(upgradeId);
-                int level = entry.getValue();
-                int maxLvl = (data != null) ? data.maxLevel : level;
+            sender.sendMessage("§8§m--------------------------------------------------");
+            return true;
+        }
 
-                boolean isUltimate = upgradeId.toLowerCase().startsWith("ultimate_")
-                        || (data != null && data.type != null && data.type.toUpperCase().startsWith("ULTIMATE_"));
-                boolean isSuper = !isUltimate && (upgradeId.toLowerCase().startsWith("super_")
-                        || (data != null && data.type != null && data.type.toUpperCase().startsWith("SUPER_")));
+        List<UpgradeDisplayItem> ultimates = new ArrayList<>();
+        List<UpgradeDisplayItem> supers = new ArrayList<>();
+        List<UpgradeDisplayItem> normals = new ArrayList<>();
 
-                String name;
-                if (data != null && data.displayName != null) {
-                    String clean = data.displayName
-                            .replace("%current_level%", String.valueOf(level))
-                            .replace("%max_level%", String.valueOf(maxLvl))
-                            .replaceAll("(?i)\\s*(&#[a-fA-F0-9]{6}|[&§][0-9a-fk-orA-FK-OR])?\\s*\\[Lv[^\\]]*\\]", "")
-                            .trim();
-                    if (isUltimate && !clean.toUpperCase().contains("[ULTIMATE]")) {
-                        clean = "&6&l[ULTIMATE] &f" + clean;
-                    } else if (isSuper && !clean.toUpperCase().contains("[SUPER]")) {
-                        clean = "&d&l[SUPER] &f" + clean;
-                    }
-                    name = ColorUtils.colorize(clean);
-                } else {
-                    String prefix = isUltimate ? "&6&l[ULTIMATE] &f" : (isSuper ? "&d&l[SUPER] &f" : "&f");
-                    name = ColorUtils.colorize(prefix + upgradeId);
-                }
+        for (Map.Entry<String, Integer> entry : owned.entrySet()) {
+            String upgradeId = entry.getKey();
+            UpgradeData data = plugin.getUpgradeManager().getUpgradeData(upgradeId);
+            int level = entry.getValue();
+            int maxLvl = (data != null) ? data.maxLevel : level;
 
-                String levelText;
-                if (isUltimate) {
-                    levelText = "§6§l✦ ULTIMATE (MAX)";
-                } else if (level >= maxLvl) {
-                    levelText = "§eLevel " + level + "§7/§e" + maxLvl + " §6§l(MAX)";
-                } else {
-                    levelText = "§eLevel " + level + "§7/§e" + maxLvl;
-                }
+            boolean isFusion = (data != null && data.isFusion());
+            boolean isSuper = !isFusion && (data != null && data.isSuper());
 
-                String dynamicBadge = "";
-                String dynamicHoverExtra = "";
-                if (upgradeId.equalsIgnoreCase("super_slaughterhouse") || upgradeId.equalsIgnoreCase("ultimate_blood_god_feast")) {
-                    dynamicBadge = " §8[§c" + profile.getSlaughterhouseKills() + " Kills / +" + Math.min(9999, profile.getSlaughterhouseKills()) + "% DMG§8]";
-                    dynamicHoverExtra = "\n§e⚔ Mobs Eliminated: §c" + profile.getSlaughterhouseKills() + "\n§eCurrent Damage Bonus: §a+" + Math.min(9999, profile.getSlaughterhouseKills()) + "%";
-                } else if (upgradeId.equalsIgnoreCase("super_hephaestus")) {
-                    dynamicBadge = " §8[§b" + profile.getHephaestusRepairs() + " Repairs§8]";
-                    dynamicHoverExtra = "\n§e⚒ Total Repairs Triggered: §b" + profile.getHephaestusRepairs() + " times";
-                } else if (upgradeId.equalsIgnoreCase("soul_harvester") || upgradeId.equalsIgnoreCase("ultimate_golden_necromancer")) {
-                    dynamicBadge = " §8[§b" + profile.getSoulHarvesterSouls() + " Souls§8]";
-                    dynamicHoverExtra = "\n§e☠ Total Souls Harvested: §b" + profile.getSoulHarvesterSouls();
-                    if (profile.getMidasGoldEarned() > 0) {
-                        dynamicBadge += " §8[§6+$" + (int) profile.getMidasGoldEarned() + "§8]";
-                        dynamicHoverExtra += "\n§e💰 Extra Gold Mined: §6+$" + (int) profile.getMidasGoldEarned();
-                    }
-                } else if (upgradeId.equalsIgnoreCase("midas_touch")) {
-                    dynamicBadge = " §8[§6+$" + (int) profile.getMidasGoldEarned() + "§8]";
-                    dynamicHoverExtra = "\n§e💰 Extra Gold Mined: §6+$" + (int) profile.getMidasGoldEarned();
-                } else if (upgradeId.equalsIgnoreCase("super_retribution") || upgradeId.equalsIgnoreCase("ultimate_citadel_retribution")) {
-                    dynamicBadge = " §8[§b" + (int) profile.getReflectedDamageTotal() + " DMG Reflected§8]";
-                    dynamicHoverExtra = "\n§e🛡 Reflected True Damage: §b" + (int) profile.getReflectedDamageTotal() + " DMG";
-                }
+            String dynamicBadge = "";
+            String dynamicHoverExtra = "";
+            if (profile.getHephaestusRepairs() > 0 && (upgradeId.contains("tinkerers") || upgradeId.contains("artificers"))) {
+                dynamicBadge = " §8[§b" + profile.getHephaestusRepairs() + " Repairs§8]";
+                dynamicHoverExtra = "\n§e⚒ Total Repairs Triggered: §b" + profile.getHephaestusRepairs() + " times";
+            } else if (profile.getSoulHarvesterSouls() > 0 && (upgradeId.contains("scavengers") || upgradeId.contains("artificers"))) {
+                dynamicBadge = " §8[§b" + profile.getSoulHarvesterSouls() + " Wisps§8]";
+                dynamicHoverExtra = "\n§e✦ Supply Wisps Collected: §b" + profile.getSoulHarvesterSouls();
+            } else if (profile.getMidasGoldEarned() > 0 && (upgradeId.contains("midas") || upgradeId.contains("golden_ledger") || upgradeId.contains("ricochet") || upgradeId.contains("trickshot") || upgradeId.contains("fortunes_coin"))) {
+                dynamicBadge = " §8[§6+$" + (int) profile.getMidasGoldEarned() + "§8]";
+                dynamicHoverExtra = "\n§e💰 Extra Gold Earned: §6+$" + (int) profile.getMidasGoldEarned();
+            }
 
-                String bullet = isUltimate ? " §6✦ " : (isSuper ? " §d★ " : " §a✔ ");
-                net.md_5.bungee.api.chat.BaseComponent[] components = net.md_5.bungee.api.chat.TextComponent.fromLegacyText(ColorUtils.colorize(bullet + name + " §7- " + levelText + dynamicBadge));
-                if (data != null && data.lore != null && !data.lore.isEmpty()) {
-                    List<String> coloredLore = new ArrayList<>(data.getFormattedLore(level));
-                    if (!dynamicHoverExtra.isEmpty()) {
-                        coloredLore.add(ColorUtils.colorize(dynamicHoverExtra));
-                    }
-                    net.md_5.bungee.api.chat.HoverEvent hover = new net.md_5.bungee.api.chat.HoverEvent(
-                            net.md_5.bungee.api.chat.HoverEvent.Action.SHOW_TEXT,
-                            new net.md_5.bungee.api.chat.ComponentBuilder(String.join("\n", coloredLore)).create()
-                    );
-                    for (net.md_5.bungee.api.chat.BaseComponent comp : components) {
-                        comp.setHoverEvent(hover);
-                    }
-                }
-                if (player != null) {
-                    player.spigot().sendMessage(components);
-                } else {
-                    sender.sendMessage(ColorUtils.colorize(" §a✔ " + name + " §7- " + levelText + dynamicBadge));
-                }
+            UpgradeDisplayItem item = new UpgradeDisplayItem(upgradeId, data, level, maxLvl, dynamicBadge, dynamicHoverExtra);
+            if (isFusion) {
+                ultimates.add(item);
+            } else if (isSuper) {
+                supers.add(item);
+            } else {
+                normals.add(item);
             }
         }
-        sender.sendMessage("§8§m----------------------------------");
+
+        // Render Tier Sections
+        if (!ultimates.isEmpty()) {
+            sender.sendMessage("§6§l✦ FUSION UPGRADES (" + ultimates.size() + "):");
+            for (UpgradeDisplayItem item : ultimates) {
+                sendUpgradeLine(sender, player, item, "ultimate");
+            }
+        }
+
+        if (!supers.isEmpty()) {
+            sender.sendMessage("§d§l★ SUPER UPGRADES (" + supers.size() + "):");
+            for (UpgradeDisplayItem item : supers) {
+                sendUpgradeLine(sender, player, item, "super");
+            }
+        }
+
+        if (!normals.isEmpty()) {
+            sender.sendMessage("§a§l✔ NORMAL UPGRADES (" + normals.size() + "):");
+            for (UpgradeDisplayItem item : normals) {
+                sendUpgradeLine(sender, player, item, "normal");
+            }
+        }
+
+        sender.sendMessage("§8§m--------------------------------------------------");
+        sender.sendMessage("§7💡 §oHover over any upgrade name to view stats & lore.");
         return true;
+    }
+
+    private void sendUpgradeLine(CommandSender sender, Player player, UpgradeDisplayItem item, String tier) {
+        String cleanName;
+        if (item.data != null && item.data.displayName != null) {
+            cleanName = item.data.displayName
+                    .replace("%current_level%", String.valueOf(item.level))
+                    .replace("%max_level%", String.valueOf(item.maxLevel))
+                    .replaceAll("(?i)\\s*(&#[a-fA-F0-9]{6}|[&§][0-9a-fk-orA-FK-OR])?\\s*\\[Lv[^\\]]*\\]", "")
+                    .replaceAll("(?i)[✦★✔]", "")
+                    .replaceAll("(?i)\\[FUSION\\]|\\[ULTIMATE\\]|\\[SUPER\\]|SUPER:|ULTIMATE:|FUSION:", "")
+                    .trim();
+        } else {
+            cleanName = item.id;
+        }
+
+        String bullet;
+        String levelText;
+
+        if ("ultimate".equals(tier)) {
+            bullet = "  §6✦ §6§l[FUSION] ";
+            levelText = "§6(MAX)";
+        } else if ("super".equals(tier)) {
+            bullet = "  §d★ §d§l[SUPER] ";
+            levelText = (item.level >= item.maxLevel) ? "§bLv." + item.level + " §6(MAX)" : "§bLv." + item.level + "§7/§b" + item.maxLevel;
+        } else {
+            bullet = "  §a✔ ";
+            levelText = (item.level >= item.maxLevel) ? "§eLv." + item.level + " §6(MAX)" : "§eLv." + item.level + "§7/§e" + item.maxLevel;
+        }
+
+        String fullLine = bullet + ColorUtils.colorize(cleanName) + " §7- " + levelText + item.dynamicBadge;
+        BaseComponent[] components = TextComponent.fromLegacyText(fullLine);
+
+        if (item.data != null && item.data.lore != null && !item.data.lore.isEmpty()) {
+            List<String> coloredLore = new ArrayList<>(item.data.getFormattedLore(item.level));
+            if (!item.dynamicHoverExtra.isEmpty()) {
+                coloredLore.add(ColorUtils.colorize(item.dynamicHoverExtra));
+            }
+            HoverEvent hover = new HoverEvent(
+                    HoverEvent.Action.SHOW_TEXT,
+                    new ComponentBuilder(String.join("\n", coloredLore)).create()
+            );
+            for (BaseComponent comp : components) {
+                comp.setHoverEvent(hover);
+            }
+        }
+
+        if (player != null) {
+            player.spigot().sendMessage(components);
+        } else {
+            sender.sendMessage(fullLine);
+        }
+    }
+
+    private static class UpgradeDisplayItem {
+        final String id;
+        final UpgradeData data;
+        final int level;
+        final int maxLevel;
+        final String dynamicBadge;
+        final String dynamicHoverExtra;
+
+        UpgradeDisplayItem(String id, UpgradeData data, int level, int maxLevel, String dynamicBadge, String dynamicHoverExtra) {
+            this.id = id;
+            this.data = data;
+            this.level = level;
+            this.maxLevel = maxLevel;
+            this.dynamicBadge = dynamicBadge;
+            this.dynamicHoverExtra = dynamicHoverExtra;
+        }
     }
 
     @Override

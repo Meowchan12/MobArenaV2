@@ -18,6 +18,70 @@ permissions:
       mobarenav2.player.*: true
       mobarenav2.bypass.arenalock: true
       mobarenav2.bypass.class: true
+      mobarenav2.admin.forcestart: true
+      mobarenav2.admin.forceend: true
+      mobarenav2.admin.killmobs: true
+      mobarenav2.admin.kick: true
+      mobarenav2.admin.revive: true
+      mobarenav2.admin.skipwave: true
+      mobarenav2.admin.setup: true
+      mobarenav2.admin.setupclass: true
+      mobarenav2.admin.supply: true
+      mobarenav2.admin.summonboss: true
+      mobarenav2.admin.upgraderoll: true
+      mobarenav2.admin.inv: true
+      mobarenav2.admin.tp: true
+      mobarenav2.admin.reload: true
+      mobarenav2.admin.migrate: true
+      mobarenav2.admin.stats.reset: true
+  mobarenav2.admin.forcestart:
+    description: Allows force starting an arena match
+    default: op
+  mobarenav2.admin.forceend:
+    description: Allows force terminating an active arena match
+    default: op
+  mobarenav2.admin.killmobs:
+    description: Allows purging all active mobs and bosses in an arena
+    default: op
+  mobarenav2.admin.kick:
+    description: Allows kicking players from arenas
+    default: op
+  mobarenav2.admin.revive:
+    description: Allows reviving fallen spectators in an active arena
+    default: op
+  mobarenav2.admin.skipwave:
+    description: Allows skipping waves in an active arena
+    default: op
+  mobarenav2.admin.setup:
+    description: Allows arena setup, boundary editing, and saving arenas
+    default: op
+  mobarenav2.admin.setupclass:
+    description: Allows configuring arena classes via GUI
+    default: op
+  mobarenav2.admin.supply:
+    description: Allows creating, deleting, and editing arena supply chests
+    default: op
+  mobarenav2.admin.summonboss:
+    description: Allows spawning and killing test bosses
+    default: op
+  mobarenav2.admin.upgraderoll:
+    description: Allows granting test upgrade draft rolls
+    default: op
+  mobarenav2.admin.inv:
+    description: Allows inspecting and refunding player backup inventories
+    default: op
+  mobarenav2.admin.tp:
+    description: Allows teleporting to arena lobbies and spawns
+    default: op
+  mobarenav2.admin.reload:
+    description: Allows reloading MobArenav2 configuration files
+    default: op
+  mobarenav2.admin.migrate:
+    description: Allows inspecting and migrating legacy configs to v8.4.10
+    default: op
+  mobarenav2.admin.stats.reset:
+    description: Allows resetting player lifetime statistics
+    default: op
   mobarenav2.bypass.arenalock:
     description: Bypasses arena unlock requirements
     default: op
@@ -30,16 +94,27 @@ permissions:
     children:
       mobarenav2.player.join: true
       mobarenav2.player.leave: true
+      mobarenav2.player.class: true
+      mobarenav2.player.ready: true
       mobarenav2.player.spec: true
       mobarenav2.player.list: true
       mobarenav2.player.shop: true
+      mobarenav2.player.upgrade: true
+      mobarenav2.player.myupgrades: true
+      mobarenav2.player.fuse: true
       mobarenav2.player.stats: true
       mobarenav2.player.top: true
   mobarenav2.player.join:
-    description: Allows joining arenas, selecting classes, readying up, and managing upgrades
+    description: Allows joining arenas
     default: true
   mobarenav2.player.leave:
     description: Allows leaving arenas
+    default: true
+  mobarenav2.player.class:
+    description: Allows selecting combat classes in arena lobbies
+    default: true
+  mobarenav2.player.ready:
+    description: Allows toggling ready state in arena lobbies
     default: true
   mobarenav2.player.spec:
     description: Allows spectating active arenas
@@ -49,6 +124,15 @@ permissions:
     default: true
   mobarenav2.player.shop:
     description: Allows opening and purchasing from the upgrade shop
+    default: true
+  mobarenav2.player.upgrade:
+    description: Allows opening and claiming match upgrade rolls and directories
+    default: true
+  mobarenav2.player.myupgrades:
+    description: Allows viewing active match upgrades
+    default: true
+  mobarenav2.player.fuse:
+    description: Allows opening the Ultimate Fusion draft GUI
     default: true
   mobarenav2.player.stats:
     description: Allows viewing lifetime arena statistics

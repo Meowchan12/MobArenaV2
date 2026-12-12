@@ -1,0 +1,244 @@
+# ==========================================================
+# NORMAL UPGRADES: VANGUARD & OFFENSE (#1 - #8)
+# ==========================================================
+
+keen_edge:
+  enabled: true
+  category: VANGUARD
+  display-name: '&#FF5555&lKeen Edge &8[Lv.%current_level%/%max_level%]'
+  material: IRON_SWORD
+  weight: 45
+  role-weights:
+    MELEE: 1.3
+    RANGED: 0.85
+    TANK: 1.0
+    SUPPORT: 0.8
+    HYBRID: 1.15
+  type: KEEN_EDGE
+  max-level: 5
+  stats:
+    damage-percent: [6.0, 12.0, 18.0, 24.0, 30.0]
+    first-strike-hp-threshold: 90.0
+    first-strike-bonus: [0.0, 0.0, 0.0, 0.0, 20.0]
+  side-effect:
+    enabled: true
+    incoming-damage-percent: [5.0, 6.0, 8.0, 10.0, 12.0]
+  lore:
+    - '&7&m---------------------'
+    - '&fIncreases melee and ranged weapon damage by &c+%stat:damage-percent%%&f.'
+    - '&7Next Level: &e+%next:damage-percent%% DMG'
+    - '&e★ Lv.5 Bonus: &fFirst Strike deals &c+20% DMG &fto targets >90% HP.'
+    - '&c✖ Side Effect: &7Take &c+%side:incoming-damage-percent%% &7extra damage.'
+    - '&7&m---------------------'
+
+heartseeker:
+  enabled: true
+  category: VANGUARD
+  display-name: '&#FFAA00&lHeartseeker &8[Lv.%current_level%/%max_level%]'
+  material: GOLDEN_SWORD
+  weight: 40
+  role-weights:
+    MELEE: 1.25
+    RANGED: 1.2
+    TANK: 0.85
+    SUPPORT: 0.9
+    HYBRID: 1.2
+  type: HEARTSEEKER
+  max-level: 5
+  stats:
+    crit-chance: [8.0, 14.0, 20.0, 26.0, 32.0]
+    crit-multiplier: [1.65, 1.65, 1.65, 1.65, 1.80]
+  side-effect:
+    enabled: true
+    non-crit-reduction-percent: [6.0, 7.0, 8.0, 9.0, 10.0]
+  lore:
+    - '&7&m---------------------'
+    - '&fGrants &c%stat:crit-chance%% &fCritical Chance (&e%stat:crit-multiplier%x DMG&f).'
+    - '&7Next Level: &e%next:crit-chance%% Chance &7(%next:crit-multiplier%x DMG)'
+    - '&c✖ Side Effect: &7Non-critical strikes deal &c-%side:non-crit-reduction-percent%% DMG&7.'
+    - '&7&m---------------------'
+
+relentless_flurry:
+  enabled: true
+  category: VANGUARD
+  display-name: '&#FFFF55&lRelentless Flurry &8[Lv.%current_level%/%max_level%]'
+  material: SUGAR
+  weight: 40
+  role-weights:
+    MELEE: 1.35
+    RANGED: 0.65
+    TANK: 1.0
+    SUPPORT: 0.9
+    HYBRID: 1.15
+  type: RELENTLESS_FLURRY
+  max-level: 3
+  stats:
+    base-attack-speed: [8.0, 15.0, 22.0]
+    stack-attack-speed: [2.0, 3.0, 4.0]
+    max-stacks: [5, 5, 6]
+    stack-duration-seconds: 3.0
+  side-effect:
+    enabled: true
+    extra-knockback-percent: [10.0, 12.0, 15.0]
+    extra-hunger-drain: [0.15, 0.25, 0.35]
+  lore:
+    - '&7&m---------------------'
+    - '&fPermanently grants &e+%stat:base-attack-speed%% Attack Speed&f.'
+    - '&fHits stack &e+%stat:stack-attack-speed%% &fper strike (up to &b%stat:max-stacks%x&f, 3s window).'
+    - '&7Next Level: &e+%next:base-attack-speed%% Base &7+ &e%next:stack-attack-speed%%/hit'
+    - '&c✖ Side Effect: &7At 4+ stacks, take &c+%side:extra-knockback-percent%% KB &7& drain hunger faster.'
+    - '&7&m---------------------'
+
+longarm_halberd:
+  enabled: true
+  category: VANGUARD
+  display-name: '&#00E5FF&lLongarm Halberd &8[Lv.%current_level%/%max_level%]'
+  material: TRIDENT
+  weight: 35
+  role-weights:
+    MELEE: 1.35
+    RANGED: 0.5
+    TANK: 1.2
+    SUPPORT: 0.85
+    HYBRID: 1.1
+  type: LONGARM_HALBERD
+  max-level: 3
+  stats:
+    bonus-reach: [0.35, 0.70, 1.05]
+    tipper-min-distance: 3.3
+    tipper-bonus-percent: [0.0, 0.0, 12.0]
+  side-effect:
+    enabled: true
+    close-range-threshold: 1.8
+    close-range-penalty-percent: [12.0, 10.0, 8.0]
+  lore:
+    - '&7&m---------------------'
+    - '&fExtends melee attack reach by &b+%stat:bonus-reach%m &7(Base: 3.0m).'
+    - '&e★ Lv.3 Bonus: &fHits beyond 3.3m deal &c+12% DMG &f& push mobs back.'
+    - '&7Next Level: &b+%next:bonus-reach%m Reach'
+    - '&c✖ Side Effect: &7Point-blank strikes (<1.8m) deal &c-%side:close-range-penalty-percent%% DMG&7.'
+    - '&7&m---------------------'
+
+executioners_toll:
+  enabled: true
+  category: VANGUARD
+  display-name: '&#CC3333&lExecutioner''s Toll &8[Lv.%current_level%/%max_level%]'
+  material: IRON_AXE
+  weight: 38
+  role-weights:
+    MELEE: 1.25
+    RANGED: 1.15
+    TANK: 1.0
+    SUPPORT: 0.8
+    HYBRID: 1.15
+  type: EXECUTIONERS_TOLL
+  max-level: 4
+  stats:
+    low-hp-threshold: 40.0
+    bonus-damage-percent: [10.0, 18.0, 26.0, 35.0]
+    kill-speed-percent: [0.0, 0.0, 0.0, 15.0]
+    kill-speed-seconds: 2.0
+  side-effect:
+    enabled: true
+    high-hp-threshold: 75.0
+    high-hp-penalty-percent: [6.0, 8.0, 10.0, 12.0]
+  lore:
+    - '&7&m---------------------'
+    - '&fDeals &c+%stat:bonus-damage-percent%% DMG &fto enemies below &e40% Max HP&f.'
+    - '&7Next Level: &c+%next:bonus-damage-percent%% Execution DMG'
+    - '&e★ Lv.4 Bonus: &fKills grant &b+15% Movement Speed &ffor 2s.'
+    - '&c✖ Side Effect: &7Deal &c-%side:high-hp-penalty-percent%% DMG &fto healthy mobs (>75% HP).'
+    - '&7&m---------------------'
+
+sunder_armor:
+  enabled: true
+  category: VANGUARD
+  display-name: '&#CC0000&lSunder Armor &8[Lv.%current_level%/%max_level%]'
+  material: ANVIL
+  weight: 36
+  role-weights:
+    MELEE: 1.3
+    RANGED: 1.1
+    TANK: 1.15
+    SUPPORT: 1.1
+    HYBRID: 1.15
+  type: SUNDER_ARMOR
+  max-level: 4
+  stats:
+    shred-per-stack-percent: [5.0, 7.5, 10.0, 12.5]
+    max-stacks: 4
+    shred-duration-seconds: 5.0
+    true-damage: [1.5, 2.5, 3.5, 5.0]
+  side-effect:
+    enabled: true
+    extra-durability-loss-chance: 50.0
+    attack-speed-penalty-percent: [4.0, 5.0, 6.0, 8.0]
+  lore:
+    - '&7&m---------------------'
+    - '&fShreds &e%stat:shred-per-stack-percent%% Armor/hit &7(Max 4 stacks, 5s) + &d%stat:true-damage% True DMG&f.'
+    - '&7Next Level: &e%next:shred-per-stack-percent%%/stack &7+ &d%next:true-damage% True DMG'
+    - '&c✖ Side Effect: &750% chance for 1.5x durability loss & &c-%side:attack-speed-penalty-percent%% Attack Speed&7.'
+    - '&7&m---------------------'
+
+crater_slam:
+  enabled: true
+  category: VANGUARD
+  display-name: '&#FF8800&lCrater Slam &8[Lv.%current_level%/%max_level%]'
+  material: MACE
+  weight: 32
+  role-weights:
+    MELEE: 1.35
+    RANGED: 0.45
+    TANK: 1.25
+    SUPPORT: 0.75
+    HYBRID: 1.05
+  type: CRATER_SLAM
+  max-level: 3
+  stats:
+    radius: [3.0, 3.5, 4.2]
+    aoe-damage-percent: [35.0, 55.0, 75.0]
+    cooldown-seconds: 4.0
+    slow-duration-seconds: [0.0, 0.0, 2.0]
+  side-effect:
+    enabled: true
+    recoil-slow-seconds: 1.5
+    self-damage: 1.0
+  lore:
+    - '&7&m---------------------'
+    - '&fAirborne/Plunge melee hits slam &e%stat:radius%m&f for &c%stat:aoe-damage-percent%% AoE DMG&f. &8(4s CD)'
+    - '&e★ Lv.3 Bonus: &fApplies &bSlowness II (2s)&f to slammed enemies.'
+    - '&7Next Level: &e%next:radius%m &7/ &c%next:aoe-damage-percent%% AoE DMG'
+    - '&c✖ Side Effect: &7Self-recoil deals &c%side:self-damage% HP &7& applies Slowness I (1.5s).'
+    - '&7&m---------------------'
+
+duelists_riposte:
+  enabled: true
+  category: VANGUARD
+  display-name: '&#55FFFF&lDuelist''s Riposte &8[Lv.%current_level%/%max_level%]'
+  material: DIAMOND_SWORD
+  weight: 30
+  role-weights:
+    MELEE: 1.2
+    RANGED: 0.4
+    TANK: 1.45
+    SUPPORT: 0.7
+    HYBRID: 1.0
+  type: DUELISTS_RIPOSTE
+  max-level: 3
+  stats:
+    riposte-bonus-percent: [30.0, 50.0, 75.0]
+    riposte-heal: [0.0, 2.0, 3.0]
+    stun-seconds: [0.0, 0.0, 1.0]
+    window-seconds: 2.0
+    cooldown-seconds: 5.0
+  side-effect:
+    enabled: true
+    blocking-move-penalty-percent: 10.0
+    cooldown-damage-penalty-percent: 6.0
+  lore:
+    - '&7&m---------------------'
+    - '&fAfter blocking or dodging, your next hit within 2s deals &c+%stat:riposte-bonus-percent%% DMG&f! &8(5s CD)'
+    - '&fBonus Heal: &a+%stat:riposte-heal% HP &8| &eLv.3: Stuns normal mobs for 1s.'
+    - '&7Next Level: &c+%next:riposte-bonus-percent%% Riposte DMG &7| &a+%next:riposte-heal% HP'
+    - '&c✖ Side Effect: &7-%side:blocking-move-penalty-percent%% Speed while blocking & -%side:cooldown-damage-penalty-percent%% DMG on CD.'
+    - '&7&m---------------------'

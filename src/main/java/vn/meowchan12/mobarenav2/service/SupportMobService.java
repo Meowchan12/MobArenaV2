@@ -235,6 +235,14 @@ public class SupportMobService {
             if (curHp >= maxHp) continue; // Already full health
 
             double healAmount = maxHp * healPercent;
+            if (target.hasMetadata(vn.meowchan12.mobarenav2.upgrade.handler.generic.UpgradeCombatUtils.META_ANTI_HEAL_REDUCTION)
+                    && target.hasMetadata(vn.meowchan12.mobarenav2.upgrade.handler.generic.UpgradeCombatUtils.META_ANTI_HEAL_EXPIRY)) {
+                long expiry = target.getMetadata(vn.meowchan12.mobarenav2.upgrade.handler.generic.UpgradeCombatUtils.META_ANTI_HEAL_EXPIRY).get(0).asLong();
+                if (System.currentTimeMillis() <= expiry) {
+                    double red = target.getMetadata(vn.meowchan12.mobarenav2.upgrade.handler.generic.UpgradeCombatUtils.META_ANTI_HEAL_REDUCTION).get(0).asDouble();
+                    healAmount *= Math.max(0.05, 1.0 - red);
+                }
+            }
             target.setHealth(Math.min(maxHp, curHp + healAmount));
             healedCount++;
 

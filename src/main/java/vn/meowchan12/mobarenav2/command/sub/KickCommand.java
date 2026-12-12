@@ -19,7 +19,7 @@ public class KickCommand implements SubCommand {
 
     @Override
     public String getPermission() {
-        return "mobarenav2.admin";
+        return "mobarenav2.admin.kick";
     }
 
     @Override
@@ -39,7 +39,7 @@ public class KickCommand implements SubCommand {
 
     @Override
     public boolean execute(CommandSender sender, String[] args, MobArenav2 plugin) {
-        if (!sender.hasPermission(getPermission())) {
+        if (!hasPermission(sender, args[0])) {
             sender.sendMessage("§cYou do not have permission to use admin commands.");
             return true;
         }
@@ -73,6 +73,7 @@ public class KickCommand implements SubCommand {
 
     @Override
     public List<String> tabComplete(CommandSender sender, String[] args, MobArenav2 plugin) {
+        if (!hasPermission(sender, args[0])) return Collections.emptyList();
         if (args.length == 2) {
             return Bukkit.getOnlinePlayers().stream()
                     .filter(p -> plugin.getArenaManager().getArenaByPlayer(p) != null || plugin.getArenaManager().isSpectating(p))

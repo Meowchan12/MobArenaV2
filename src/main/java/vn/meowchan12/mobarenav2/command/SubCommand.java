@@ -20,6 +20,15 @@ public interface SubCommand {
 
     String getPermission();
 
+    default boolean hasPermission(CommandSender sender, String usedLabel) {
+        String perm = getPermission();
+        if (perm == null) return true;
+        if (sender.hasPermission(perm)) return true;
+        if (perm.startsWith("mobarenav2.admin.") && sender.hasPermission("mobarenav2.admin")) return true;
+        if (perm.startsWith("mobarenav2.player.") && sender.hasPermission("mobarenav2.player.*")) return true;
+        return false;
+    }
+
     String getUsage();
 
     String getDescription();

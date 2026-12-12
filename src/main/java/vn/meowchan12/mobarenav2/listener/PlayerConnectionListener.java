@@ -58,6 +58,10 @@ public class PlayerConnectionListener implements Listener {
         vn.meowchan12.mobarenav2.listener.GUIListener.pendingEffectClass.remove(uuid);
         vn.meowchan12.mobarenav2.listener.GUIListener.completedUpgradeSelection.remove(uuid);
 
+        // [v8.4.9 SECURITY]: Clean up GUI click cooldown & Overclock CPS rate limiter maps
+        vn.meowchan12.mobarenav2.arena.ArenaGuiHolder.clearCooldown(uuid);
+        vn.meowchan12.mobarenav2.pipeline.CombatPipeline.clearRateLimit(uuid);
+
         // [v6.4 FIX] I/O Optimization: Clean up user data cache
         if (plugin.getUserDataManager() != null) {
             plugin.getUserDataManager().unloadData(uuid);

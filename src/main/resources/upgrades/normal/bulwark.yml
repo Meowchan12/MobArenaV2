@@ -1,0 +1,246 @@
+# ==========================================================
+# NORMAL UPGRADES: BULWARK & SURVIVABILITY (#17 - #24)
+# ==========================================================
+
+oakheart_vitality:
+  enabled: true
+  category: BULWARK
+  display-name: '&#55FF55&lOakheart Vitality &8[Lv.%current_level%/%max_level%]'
+  material: APPLE
+  weight: 38
+  role-weights:
+    MELEE: 1.05
+    RANGED: 0.9
+    TANK: 1.45
+    SUPPORT: 1.0
+    HYBRID: 1.0
+  type: OAKHEART_VITALITY
+  max-level: 5
+  stats:
+    bonus-hp: [4.0, 8.0, 12.0, 16.0, 20.0]
+    wave-missing-heal-percent: [0.0, 0.0, 0.0, 0.0, 25.0]
+  side-effect:
+    enabled: true
+    move-speed-penalty-percent: [4.0, 6.0, 8.0, 10.0, 12.0]
+  lore:
+    - '&7&m---------------------'
+    - '&fPermanently increases Max Health by &a+%stat:bonus-hp% HP&f.'
+    - '&e★ Lv.5 Bonus: &fHeals &a25% Missing HP &fat the start of every wave.'
+    - '&7Next Level: &a+%next:bonus-hp% Max HP'
+    - '&c✖ Side Effect: &7Heavy frame reduces movement speed by &c-%side:move-speed-penalty-percent%%&7.'
+    - '&7&m---------------------'
+
+dwarven_plate:
+  enabled: true
+  category: BULWARK
+  display-name: '&#AAAAAA&lDwarven Plate &8[Lv.%current_level%/%max_level%]'
+  material: IRON_CHESTPLATE
+  weight: 40
+  role-weights:
+    MELEE: 1.1
+    RANGED: 0.75
+    TANK: 1.5
+    SUPPORT: 0.95
+    HYBRID: 1.0
+  type: DWARVEN_PLATE
+  max-level: 4
+  stats:
+    damage-reduction-percent: [6.0, 12.0, 18.0, 24.0]
+    knockback-resist-percent: [10.0, 20.0, 30.0, 45.0]
+  side-effect:
+    enabled: true
+    move-speed-penalty-percent: [5.0, 7.0, 9.0, 12.0]
+    attack-speed-penalty-percent: [4.0, 6.0, 8.0, 10.0]
+  lore:
+    - '&7&m---------------------'
+    - '&fReduces all incoming damage by &b-%stat:damage-reduction-percent%%&f.'
+    - '&fGrants &e+%stat:knockback-resist-percent%% Knockback Resistance&f.'
+    - '&7Next Level: &b-%next:damage-reduction-percent%% DMG Taken &7| &e+%next:knockback-resist-percent%% KB Res'
+    - '&c✖ Side Effect: &7-%side:move-speed-penalty-percent%% Move Speed & -%side:attack-speed-penalty-percent%% Attack Speed.'
+    - '&7&m---------------------'
+
+aegis_plating:
+  enabled: true
+  category: BULWARK
+  display-name: '&#00AAAA&lAegis Plating &8[Lv.%current_level%/%max_level%]'
+  material: SHIELD
+  weight: 38
+  role-weights:
+    MELEE: 1.05
+    RANGED: 1.0
+    TANK: 1.4
+    SUPPORT: 1.15
+    HYBRID: 1.05
+  type: AEGIS_PLATING
+  max-level: 4
+  stats:
+    shield-hp: [4.0, 6.0, 8.0, 10.0]
+    regen-percent: [50.0, 65.0, 80.0, 100.0]
+    regen-seconds: [25.0, 22.0, 20.0, 18.0]
+    shatter-knockback-radius: [0.0, 0.0, 0.0, 3.0]
+  side-effect:
+    enabled: true
+    broken-vulnerability-percent: 12.0
+    broken-vulnerability-seconds: 4.0
+  lore:
+    - '&7&m---------------------'
+    - '&fGrants &6+%stat:shield-hp% Absorption HP &feach wave.'
+    - '&fRecharges &e%stat:regen-percent%% &fshield after &b%stat:regen-seconds%s &fout of combat.'
+    - '&e★ Lv.4 Bonus: &fShield shatter pushes back nearby mobs (3m).'
+    - '&c✖ Side Effect: &7Take &c+%side:broken-vulnerability-percent%% DMG &7for 4s when shield breaks.'
+    - '&7&m---------------------'
+
+crimson_leech:
+  enabled: true
+  category: BULWARK
+  display-name: '&#FF0033&lCrimson Leech &8[Lv.%current_level%/%max_level%]'
+  material: REDSTONE
+  weight: 34
+  role-weights:
+    MELEE: 1.35
+    RANGED: 0.95
+    TANK: 1.1
+    SUPPORT: 0.85
+    HYBRID: 1.15
+  type: CRIMSON_LEECH
+  max-level: 4
+  stats:
+    lifesteal-percent: [3.0, 5.0, 7.0, 9.0]
+    max-heal-per-hit: [1.5, 2.5, 3.5, 4.5]
+    icd-seconds: [0.4, 0.4, 0.35, 0.3]
+    overheal-shield-cap: [0.0, 0.0, 0.0, 4.0]
+  side-effect:
+    enabled: true
+    external-heal-penalty-percent: [25.0, 30.0, 35.0, 40.0]
+  lore:
+    - '&7&m---------------------'
+    - '&fSteals &c%stat:lifesteal-percent%% &fof damage dealt as HP &7(Cap: &a%stat:max-heal-per-hit% HP/hit&7, %stat:icd-seconds%s CD).'
+    - '&e★ Lv.4 Bonus: &f50% of overheal becomes Absorption (Max 4 HP).'
+    - '&7Next Level: &c%next:lifesteal-percent%% Lifesteal &7(Cap %next:max-heal-per-hit% HP)'
+    - '&c✖ Side Effect: &7Apples, potions & natural regen heal &c-%side:external-heal-penalty-percent%% &7less.'
+    - '&7&m---------------------'
+
+phoenix_ember:
+  enabled: true
+  category: BULWARK
+  display-name: '&#FF6600&lPhoenix Ember &8[Lv.%current_level%/%max_level%]'
+  material: BLAZE_POWDER
+  weight: 30
+  role-weights:
+    MELEE: 1.1
+    RANGED: 1.0
+    TANK: 1.25
+    SUPPORT: 1.1
+    HYBRID: 1.05
+  type: PHOENIX_EMBER
+  max-level: 3
+  stats:
+    trigger-hp-percent: 30.0
+    instant-heal: [4.0, 6.0, 8.0]
+    buff-seconds: [4.0, 5.0, 5.0]
+    resistance-amplifier: [0, 0, 1]
+    cooldown-seconds: [50.0, 42.0, 35.0]
+    knockback-radius: [0.0, 3.5, 4.0]
+  side-effect:
+    enabled: true
+    ash-debuff-damage-penalty-percent: 10.0
+    ash-debuff-seconds: 8.0
+  lore:
+    - '&7&m---------------------'
+    - '&fDropping below 30% HP heals &a+%stat:instant-heal% HP &f& grants Resistance (&e%stat:buff-seconds%s&f). &8(%stat:cooldown-seconds%s CD)'
+    - '&e★ Lv.2/3 Bonus: &fIgnites or blasts back surrounding foes.'
+    - '&7Next Level: &a+%next:instant-heal% HP &7| &e%next:cooldown-seconds%s CD'
+    - '&c✖ Side Effect: &7After embers fade, deal &c-%side:ash-debuff-damage-penalty-percent%% DMG &7for 8s.'
+    - '&7&m---------------------'
+
+spiked_pauldrons:
+  enabled: true
+  category: BULWARK
+  display-name: '&#FF9900&lSpiked Pauldrons &8[Lv.%current_level%/%max_level%]'
+  material: CACTUS
+  weight: 34
+  role-weights:
+    MELEE: 1.05
+    RANGED: 0.55
+    TANK: 1.5
+    SUPPORT: 0.85
+    HYBRID: 0.95
+  type: SPIKED_PAULDRONS
+  max-level: 4
+  stats:
+    reflect-percent: [15.0, 22.0, 30.0, 38.0]
+    min-reflect-damage: [2.0, 3.0, 4.0, 5.0]
+    hits-for-burst: [5, 4, 4, 3]
+    burst-damage: [8.0, 12.0, 16.0, 20.0]
+    burst-radius: [3.5, 3.5, 4.0, 4.0]
+  side-effect:
+    enabled: true
+    ranged-magic-vulnerability-percent: 10.0
+  lore:
+    - '&7&m---------------------'
+    - '&fReflects &e%stat:reflect-percent%% &fmelee damage taken (Min &c%stat:min-reflect-damage%&f).'
+    - '&fEvery &e%stat:hits-for-burst% hits taken&f, bursts spikes for &c%stat:burst-damage% AoE DMG &7(%stat:burst-radius%m).'
+    - '&7Next Level: &e%next:reflect-percent%% Reflect &7| &c%next:burst-damage% Spike Burst'
+    - '&c✖ Side Effect: &7Take &c+%side:ranged-magic-vulnerability-percent%% extra DMG &7from projectiles/magic.'
+    - '&7&m---------------------'
+
+bastion_stance:
+  enabled: true
+  category: BULWARK
+  display-name: '&#5555AA&lBastion Stance &8[Lv.%current_level%/%max_level%]'
+  material: OBSIDIAN
+  weight: 28
+  role-weights:
+    MELEE: 0.95
+    RANGED: 0.45
+    TANK: 1.65
+    SUPPORT: 0.85
+    HYBRID: 0.9
+  type: BASTION_STANCE
+  max-level: 3
+  stats:
+    stance-reduction-percent: [12.0, 18.0, 25.0]
+    regen-per-2s: [0.5, 0.8, 1.0]
+    debuff-reduction-percent: [0.0, 30.0, 50.0]
+    crushing-blow-extra-mitigation: [0.0, 0.0, 20.0]
+  side-effect:
+    enabled: true
+    stance-move-penalty-percent: 25.0
+  lore:
+    - '&7&m---------------------'
+    - '&fWhile Blocking or Sneaking: &b-%stat:stance-reduction-percent%% DMG Taken &f& heal &a+%stat:regen-per-2s% HP/2s&f.'
+    - '&e★ Lv.2/3 Bonus: &fReduces debuff durations & mitigates Boss Crushing Blows.'
+    - '&7Next Level: &b-%next:stance-reduction-percent%% Stance Mitigation'
+    - '&c✖ Side Effect: &7Movement speed reduced by &c-%side:stance-move-penalty-percent%% &7while holding stance.'
+    - '&7&m---------------------'
+
+grit_and_marrow:
+  enabled: true
+  category: BULWARK
+  display-name: '&#EEEEEE&lGrit & Marrow &8[Lv.%current_level%/%max_level%]'
+  material: BONE_BLOCK
+  weight: 30
+  role-weights:
+    MELEE: 1.1
+    RANGED: 1.05
+    TANK: 1.35
+    SUPPORT: 1.1
+    HYBRID: 1.1
+  type: GRIT_AND_MARROW
+  max-level: 3
+  stats:
+    spike-threshold-percent: 25.0
+    stagger-percent: [30.0, 45.0, 60.0]
+    stagger-seconds: [3.0, 4.0, 5.0]
+    stagger-mitigation-percent: [0.0, 0.0, 25.0]
+    cooldown-seconds: [15.0, 12.0, 10.0]
+  side-effect:
+    enabled: true
+    heal-reduction-while-staggered: 25.0
+  lore:
+    - '&7&m---------------------'
+    - '&fAnti-One-Shot: Hits >25% Max HP stagger &e%stat:stagger-percent%% &fexcess DMG over &b%stat:stagger-seconds%s&f. &8(%stat:cooldown-seconds%s CD)'
+    - '&e★ Lv.3 Bonus: &fStaggered damage is reduced by &a25%&f!'
+    - '&7Next Level: &e%next:stagger-percent%% Stagger &7(%next:cooldown-seconds%s CD)'
+    - '&c✖ Side Effect: &7All healing is reduced by &c-%side:heal-reduction-while-staggered%% &7while bleeding staggered DMG.'
+    - '&7&m---------------------'

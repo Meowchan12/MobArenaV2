@@ -44,6 +44,25 @@ public class AdminArenaCommand implements SubCommand {
     }
 
     @Override
+    public boolean hasPermission(CommandSender sender, String usedLabel) {
+        if (sender.hasPermission("mobarenav2.admin")) return true;
+        if (usedLabel == null) return false;
+        String perm = switch (usedLabel.toLowerCase()) {
+            case "setup", "setp1", "setp2", "setspectator", "savearena", "save", "arenaedit" -> "mobarenav2.admin.setup";
+            case "tp" -> "mobarenav2.admin.tp";
+            case "skipwave" -> "mobarenav2.admin.skipwave";
+            case "inv" -> "mobarenav2.admin.inv";
+            case "setupclass" -> "mobarenav2.admin.setupclass";
+            case "supply" -> "mobarenav2.admin.supply";
+            case "summonboss", "killtestboss" -> "mobarenav2.admin.summonboss";
+            case "upgraderoll" -> "mobarenav2.admin.upgraderoll";
+            case "revive" -> "mobarenav2.admin.revive";
+            default -> "mobarenav2.admin";
+        };
+        return sender.hasPermission(perm);
+    }
+
+    @Override
     public String getUsage() {
         return "/ma setup <arena>";
     }
@@ -60,7 +79,7 @@ public class AdminArenaCommand implements SubCommand {
 
     @Override
     public boolean execute(CommandSender sender, String[] args, MobArenav2 plugin) {
-        if (!sender.hasPermission(getPermission())) {
+        if (!hasPermission(sender, args[0])) {
             sender.sendMessage("§cYou do not have permission to use admin commands.");
             return true;
         }
@@ -92,6 +111,10 @@ public class AdminArenaCommand implements SubCommand {
                     return true;
                 }
                 String arenaName = args[1].toLowerCase();
+                if (!arenaName.matches("^[a-zA-Z0-9_-]+$")) {
+                    player.sendMessage("§c[MobArenav2] Invalid arena name! Use only letters, numbers, '-' and '_'.");
+                    return true;
+                }
                 Arena arena = plugin.getArenaManager().getArena(arenaName);
                 if (arena == null) {
                     plugin.getConfigManager().createArenaTemplate(arenaName);
@@ -157,6 +180,10 @@ public class AdminArenaCommand implements SubCommand {
                     return true;
                 }
                 String arenaName = args[1].toLowerCase();
+                if (!arenaName.matches("^[a-zA-Z0-9_-]+$")) {
+                    sender.sendMessage("§c[MobArenav2] Invalid arena name! Use only letters, numbers, '-' and '_'.");
+                    return true;
+                }
                 Arena arena = plugin.getArenaManager().getArena(arenaName);
                 if (arena != null) {
                     plugin.getConfigManager().saveArenaCoords(arena);
@@ -250,6 +277,10 @@ public class AdminArenaCommand implements SubCommand {
                     return true;
                 }
                 String className = args[1];
+                if (!className.matches("^[a-zA-Z0-9_-]+$")) {
+                    player.sendMessage("§c[MobArenav2] Invalid class name! Use only letters, numbers, '-' and '_'.");
+                    return true;
+                }
                 if (!plugin.getClassManager().getAvailableClasses().contains(className)) {
                     plugin.getConfigManager().getClasses().set("classes." + className + ".limit", -1);
                     player.sendMessage("§a[MobArenav2] Creating new class profile: §e" + className);
@@ -461,7 +492,7 @@ public class AdminArenaCommand implements SubCommand {
 
     @Override
     public List<String> tabComplete(CommandSender sender, String[] args, MobArenav2 plugin) {
-        if (!sender.hasPermission(getPermission())) return Collections.emptyList();
+        if (!hasPermission(sender, args[0])) return Collections.emptyList();
 
         String sub = args[0].toLowerCase();
         if (args.length == 2) {

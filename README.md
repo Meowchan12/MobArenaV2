@@ -4,7 +4,7 @@
 ![API](https://img.shields.io/badge/Paper--API-1.21.4--R0.1-blue.svg?style=for-the-badge)
 ![Java](https://img.shields.io/badge/Java-21%20%7C%2025-orange.svg?style=for-the-badge&logo=openjdk)
 ![License](https://img.shields.io/badge/License-MIT-yellow.svg?style=for-the-badge)
-![Build Status](https://img.shields.io/badge/Build-v8.4.5--Passing-success.svg?style=for-the-badge)
+![Build Status](https://img.shields.io/badge/Build-v8.4.10--Passing-success.svg?style=for-the-badge)
 
 **MobArenav2** is a high-performance, modular Minecraft Paper/Purpur plugin engineered to revolutionize survival mob arenas into dynamic, scalable, and fully configurable **PvE Battlegrounds**.
 
@@ -42,16 +42,45 @@ Designed from the ground up for modern server networks, **MobArenav2** features 
   - [9.2 Administrator Commands](#92-administrator-commands)
   - [9.3 Permission Hierarchy](#93-permission-hierarchy)
 - [10. PlaceholderAPI Integration](#10-placeholderapi-integration)
-- [11. Migration & Troubleshooting (v8.4.5)](#11-migration--troubleshooting-v845)
+- [11. Migration & Troubleshooting (v8.4.10)](#11-migration--troubleshooting-v8410)
 
 ---
 
 ## 1. Feature Highlights
 
+- **⚡ [v8.4.10] Complete Upgrade Ecosystem Rework (76 Cards) & Modular Architecture:**
+  - **40 Balanced Normal Upgrades (`upgrades/normal/`):** Rebuilt across 5 tactical groups (`Vanguard`, `Marksman`, `Bulwark`, `Alchemy & Control`, `Utility & Support`) with strategic side-effects on 30 high-impact cards to prevent powercreep, and clean team/utility cards (`Field Medic's Lantern`, `Warlord's Banner`, `Tinkerer's Whetstone`, `Viper's Fang` anti-heal vs Support Witches).
+  - **10 Ultra-Rare Super Upgrades (`upgrades/super/`):** Evolved `SUPER:` relics that immediately replace their paired Normal upgrade in-place (0 extra slots), purifying side-effects and unlocking signature abilities.
+  - **26 YAML-Driven Fusion Upgrades (`upgrades/fusion/`):** 20 Normal(Max)+Normal(Max) combinations covering all 40 Normal cards + 6 Prestige Super+Normal(Max) Fusions, freeing `+1 Upgrade Slot` via Slot Compression.
+  - **Class-Role Smart Weighting (`classes.yml` `role:`):** Tags classes (`MELEE`, `RANGED`, `TANK`, `SUPPORT`, `HYBRID`) so roll weights adapt automatically to each combat role.
+  - **100% Configurable YAML Folders & Dynamic Lore:** Refactored monolithic `UpgradeGUI`/`UpgradeManager`/`FusionManager` into modular `model/`, `config/`, `service/`, `gui/`, and `handler/{normal,super_upgrade,fusion,generic}/` packages, with automatic `%stat:<key>%` / `%side:<key>%` lore synchronization.
+
+- **🛡️ [v8.4.9] Security Hardening & Anti-Exploit Update:**
+  - **Typed `InventoryHolder` Architecture (`ArenaGuiHolder`):** Eliminated all GUI title-spoofing vulnerabilities (e.g., Anvil item-renaming or fake chest titles) by binding every GUI (`ClassGUI`, `ClassSetupGUI`, `VoteGUI`, `MatchDetailGUI`, `UpgradeGUI`, `FusionDraftGUI`, `UltimatePreviewGUI`, `SupplyManager`, `InventoryBackupManager`, and `ShopGUI`) to dedicated `InventoryHolder` instances.
+  - **Packet-Spam & Race Condition Protection:** Added per-player GUI click cooldowns (`tryConsumeClick`), `InventoryDragEvent` blocks across interactive menus, and strict `pendingUpgradeChoices` / active-match state guards preventing upgrade or Vault economy duplication exploits.
+  - **Granular Permission System & Zero-Leak Tab-Complete:** Split `mobarenav2.admin.*` (15 granular admin nodes) and `mobarenav2.player.*` (12 granular player nodes) with strict permission filtering on both `/ma help` output and command tab-completion.
+  - **Overclock CPS Rate Limiter:** Added a configurable server-side attack rate limiter (`combat.overclock-max-cps: 20` in `settings.yml`) capping zero-iframe direct melee hits (`Super: Overclocked Core` / `mob-hit-delay-ticks: 0`) against AutoClicker and KillAura abuse.
+  - **Path Traversal & Input Validation:** Enforced strict `^[a-zA-Z0-9_-]+$` sanitization on arena names, class names, and supply IDs, plus PotionEffect type validation and level capping (`1–25`) in the class effect editor.
+  - **Admin Backup Inventory Retrieval & Refund GUI:** Admins inspecting backups via `/ma inv <player>` can now extract/edit items in slots `0–44` (synced safely to disk on close to prevent dupes) or click the **RETURN INVENTORY** button (slot `49`) to refund unreturned survival inventories.
+
 - **⚡ Zero-Lag High-Throughput Engine:**
   - SQLite WAL mode (`PRAGMA journal_mode = WAL; PRAGMA synchronous = NORMAL;`) with non-blocking asynchronous background writes.
   - Asynchronous YAML serialization for arena summaries and player records via `CompletableFuture.runAsync()`.
   - Centralized entity and projectile cleaner (`ArenaMemoryManager`) purging arrows, tridents, and loose drops.
+- **🗄️ [v8.4.8] Match Summary Decoupling & Database Architecture:**
+  - **Clean Configuration Files:** Completely removed runtime match results and player summaries from `arenas/*.yml`. Arena configs remain pristine and dedicated solely to rules, spawns, and settings.
+  - **High-Performance Database Match History:** All match records, wave stats, MVP players, and acquired roguelike cards are stored asynchronously in `ma_match_history` (SQLite WAL / MySQL).
+  - **Zero-Latency In-Memory Retrieval:** Match summaries are cached in RAM (`memoryMatchSummary`), allowing `/ma matchdetail` and `/ma top` to open with 0ms latency.
+  - **Automatic Legacy Migration:** Seamlessly migrates existing `last-match` and `last-match-summary` sections from `stage1.yml` into the database upon startup, automatically wiping the bloated sections from disk.
+- **✨ [v8.4.7] Overclock Hit Rate, Exact YAML Diagnostics & Streamlined Upgrades Chat:**
+  - **Zero-Delay Overclocked Core:** Solved the vanilla Minecraft 10-tick entity invulnerability delay (`noDamageTicks`) by dynamically zeroing target i-frames (`bypass-mob-i-frames: true`, `target-i-frame-ticks: 0`) when attacked by players wielding Super: Overclocked Core. Enables true full-speed spam-clicking without dropped hits.
+  - **Exact YAML Line-Number Diagnostics:** System configuration sections (`settings:`, `global:`, `metadata:`) in `bosses.yml` are cleanly segregated from boss definitions, completely eliminating false-positive configuration errors. Added YAML line-number scanners in `InvalidConfigurationException` pinpointing exact file lines on configuration syntax/schema errors.
+  - **Clean Interactive `/ma myupgrades` Chat:** Categorized active upgrades into distinct headers (`✦ ULTIMATE FUSIONS`, `★ SUPER UPGRADES`, `✔ NORMAL UPGRADES`), sanitized duplicate `[SUPER]` / `[ULTIMATE]` tags to eliminate awkward wrapping, formatted compact badges, and preserved hover tooltips.
+- **🚀 [v8.4.6] Engine Optimization & Memory Architecture:**
+  - **$O(1)$ Upgrade Cache:** Converted `UpgradeManager.getUpgradeData(id)` from an $O(N)$ linear loop into an instant constant-time ConcurrentHashMap lookup, removing thousands of iteration cycles during combat.
+  - **Scoreboard Query Memoization:** Eliminated 16x/sec redundant wave lookahead iterations per arena by caching next boss/supply wave computations directly in `Arena`.
+  - **NamespacedKey Allocation Pooling:** Pooled all transient combat keys in `CombatPipeline` to eliminate unnecessary object allocations during massive mob battles.
+  - **Zero-Allocation Active Player Tracking:** Streamlined `Arena.getActivePlayers()`, `getActivePlayerCount()`, and `getPlayersAsObjects()`, eliminating intermediate throwaway collections.
 - **🛒 [v8.4.5] 100% Data-Driven Global Shop System:**
   - Decoupled hardcoded values: dynamic currency names (`shop.currency-names`), customizable GUI titles, and configurable glass filler materials.
   - Dynamic Shop Guide Menu generated directly from item models with click-to-navigate action jumping players right to the target category.
@@ -305,47 +334,48 @@ Regular players without administrative permissions only see and tab-complete the
 | `/ma help [player]` | *None* | View available player commands. |
 | `/ma join <arena>` | `mobarenav2.player.join` | Join an arena lobby. |
 | `/ma leave` | `mobarenav2.player.leave` | Safely leave the current arena and restore previous location. |
-| `/ma ready` | `mobarenav2.player.join` | Toggle ready state in the arena lobby. |
-| `/ma class [class]` | `mobarenav2.player.join` | Open the Class Selection GUI or choose a class directly. |
+| `/ma ready` | `mobarenav2.player.ready` | Toggle ready state in the arena lobby. |
+| `/ma class [class]` | `mobarenav2.player.class` | Open the Class Selection GUI or choose a class directly. |
 | `/ma spec <arena>` | `mobarenav2.player.spec` | Spectate an active arena match. |
 | `/ma list` | `mobarenav2.player.list` | View a list of all configured arenas. |
 | `/ma shop [category]` | `mobarenav2.player.shop` | Open the permanent attribute progression shop. |
-| `/ma upgrades` | `mobarenav2.player.join` | Open the Upgrades Directory and preview GUI. |
-| `/ma myupgrades [player]` | `mobarenav2.player.join` | View active match upgrades and live combat metrics. |
-| `/ma fuse` | `mobarenav2.player.join` | Open the Ultimate Fusion draft GUI. |
+| `/ma upgrades` | `mobarenav2.player.upgrade` | Open the Upgrades Directory and preview GUI. |
+| `/ma myupgrades [player]` | `mobarenav2.player.myupgrades` | View active match upgrades and live combat metrics. |
+| `/ma fuse` | `mobarenav2.player.fuse` | Open the Ultimate Fusion draft GUI. |
 | `/ma top <arena> [page]` | `mobarenav2.player.top` | View arena leaderboards and survival/clear times. |
 | `/ma stats [player]` | `mobarenav2.player.stats` | View lifetime career statistics. |
 
 ### 9.2 Administrator Commands
-All administrative commands are strictly permission-gated and hidden from non-admin players:
+All administrative commands support granular permission nodes under `mobarenav2.admin.*` (all inherited by `mobarenav2.admin`) and are hidden from unauthorized tab-completion:
 
 | Command | Permission | Category | Description |
 | :--- | :--- | :--- | :--- |
-| `/ma help admin` | `mobarenav2.admin` | Help | View complete categorized administrative commands. |
-| `/ma forcestart <arena>` | `mobarenav2.admin` | Match | Bypass countdowns and immediately start the match. |
-| `/ma forceend <arena>` | `mobarenav2.admin` | Match | Immediately terminate an arena match and clean the world. |
-| `/ma skipwave <arena>` | `mobarenav2.admin` | Match | Skip the current wave in an active arena. |
-| `/ma killmobs <arena>` | `mobarenav2.admin` | Match | Kill all living monsters inside an arena. |
-| `/ma kick <player>` | `mobarenav2.admin` | Match | Kick a player from an arena match. |
-| `/ma revive <player>` | `mobarenav2.admin` | Match | Revive a fallen player with 100% HP, class effects, and upgrades. |
-| `/ma setup <arena>` | `mobarenav2.admin` | Setup | Open the interactive arena creation wizard. |
-| `/ma setp1 <arena>` | `mobarenav2.admin` | Setup | Set arena boundary corner point 1. |
-| `/ma setp2 <arena>` | `mobarenav2.admin` | Setup | Set arena boundary corner point 2. |
-| `/ma setspectator <arena>` | `mobarenav2.admin` | Setup | Set spectator spawn location. |
-| `/ma savearena <arena>` | `mobarenav2.admin` | Setup | Validate, save, and activate an arena. |
-| `/ma arenaedit <arena>` | `mobarenav2.admin` | Setup | Open visual GUI arena editor. |
-| `/ma tp <arena>` | `mobarenav2.admin` | Setup | Teleport to arena lobby location. |
-| `/ma reload` | `mobarenav2.admin` | System | Reload all configuration files, classes, upgrades, and shops. |
-| `/ma summonboss <arena> <boss>` | `mobarenav2.admin` | Testing | Summon a test boss into an arena. |
-| `/ma killtestboss <arena>` | `mobarenav2.admin` | Testing | Instantly kill an active test boss. |
-| `/ma upgraderoll <player>` | `mobarenav2.admin` | Testing | Open an upgrade draft GUI prompt for a player. |
-| `/ma supply <arena>` | `mobarenav2.admin` | Testing | Spawn a supply drop chest in an arena. |
-| `/ma inv <player>` | `mobarenav2.admin` | Testing | Inspect a player's saved backup inventory. |
-| `/ma stats reset <player>` | `mobarenav2.admin` | System | Reset lifetime career statistics for a player. |
+| `/ma help admin` | Any `mobarenav2.admin.*` | Help | View authorized administrative commands. |
+| `/ma forcestart <arena>` | `mobarenav2.admin.forcestart` | Match | Bypass countdowns and immediately start the match. |
+| `/ma forceend <arena>` | `mobarenav2.admin.forceend` | Match | Immediately terminate an arena match and clean the world. |
+| `/ma skipwave <arena>` | `mobarenav2.admin.skipwave` | Match | Skip the current wave in an active arena. |
+| `/ma killmobs <arena>` | `mobarenav2.admin.killmobs` | Match | Kill all living monsters inside an arena. |
+| `/ma kick <player>` | `mobarenav2.admin.kick` | Match | Kick a player from an arena match. |
+| `/ma revive <player>` | `mobarenav2.admin.revive` | Match | Revive a fallen player with 100% HP, class effects, and upgrades. |
+| `/ma setup <arena>` | `mobarenav2.admin.setup` | Setup | Open the interactive arena creation wizard. |
+| `/ma setp1 <arena>` | `mobarenav2.admin.setup` | Setup | Set arena boundary corner point 1. |
+| `/ma setp2 <arena>` | `mobarenav2.admin.setup` | Setup | Set arena boundary corner point 2. |
+| `/ma setspectator <arena>` | `mobarenav2.admin.setup` | Setup | Set spectator spawn location. |
+| `/ma savearena <arena>` | `mobarenav2.admin.setup` | Setup | Validate, save, and activate an arena. |
+| `/ma arenaedit <arena>` | `mobarenav2.admin.setup` | Setup | Open visual GUI arena editor. |
+| `/ma setupclass <class>` | `mobarenav2.admin.setupclass` | Setup | Configure arena classes and potion effects via GUI. |
+| `/ma tp <arena>` | `mobarenav2.admin.tp` | Setup | Teleport to arena lobby location. |
+| `/ma reload` | `mobarenav2.admin.reload` | System | Reload all configuration files, classes, upgrades, and shops. |
+| `/ma summonboss <arena> <boss>` | `mobarenav2.admin.summonboss` | Testing | Summon a test boss into an arena. |
+| `/ma killtestboss <arena>` | `mobarenav2.admin.summonboss` | Testing | Instantly kill an active test boss. |
+| `/ma upgraderoll <player>` | `mobarenav2.admin.upgraderoll` | Testing | Open an upgrade draft GUI prompt for a player. |
+| `/ma supply <...>` | `mobarenav2.admin.supply` | Testing | Create, delete, and edit arena supply drop chests. |
+| `/ma inv <player>` | `mobarenav2.admin.inv` | Testing | Inspect, extract items from, or refund a player's backup inventory. |
+| `/ma stats reset <player>` | `mobarenav2.admin.stats.reset` | System | Reset lifetime career statistics for a player. |
 
 ### 9.3 Permission Hierarchy
-- **`mobarenav2.player.*` (default: `true`):** Inherits all player permissions (`join`, `leave`, `spec`, `list`, `shop`, `stats`, `top`).
-- **`mobarenav2.admin` (default: `op`):** Grants full administrative access, including all player commands, setup tools, bypasses, and debugging commands.
+- **`mobarenav2.player.*` (default: `true`):** Inherits all 12 player permissions (`join`, `leave`, `class`, `ready`, `spec`, `list`, `shop`, `upgrade`, `myupgrades`, `fuse`, `stats`, `top`).
+- **`mobarenav2.admin` (default: `op`):** Inherits `mobarenav2.player.*`, bypass permissions (`mobarenav2.bypass.arenalock`, `mobarenav2.bypass.class`), and all 15 granular `mobarenav2.admin.*` sub-permissions.
 
 ---
 
@@ -366,16 +396,15 @@ All administrative commands are strictly permission-gated and hidden from non-ad
 
 ---
 
-## 11. Migration & Troubleshooting (v8.4.5)
+## 11. Migration & Troubleshooting (v8.4.10)
 
-### Upgrading to v8.4.5
+### Upgrading to v8.4.10
 1. **Backup:** Create a backup of your `plugins/MobArenav2/` directory.
-2. **Replace Jar:** Replace the existing jar with `MobArenav2-8.4.5.jar`.
-3. **Config Updates:**
-   - **`settings.yml`:** The plugin automatically extracts the new `shop:` configuration section (currency display names, confirmation thresholds, custom GUI styling, and ultimate reduction cap).
-   - **`shops/ultimates.yml`:** Delete or merge your `shops/ultimates.yml` to take advantage of the newly exposed combat variables (`cooldown`, `damage`, `radius`, `duration-ticks`, `heal-percent`, etc.).
-   - **`upgrades.yml` & `bosses.yml`:** No changes required if upgrading from v8.4.4.
-4. **Permissions:** If using a permission manager like LuckPerms, players only need `mobarenav2.player.*` (which is already `default: true`).
+2. **Replace Jar:** Replace the existing jar with `MobArenav2-8.4.10.jar`.
+3. **Automatic Modular Upgrade Migration:**
+   - First startup extracts the new `plugins/MobArenav2/upgrades/` directory (`normal/`, `super/`, `fusion/`, and `maxed_out.yml`).
+   - Any legacy `upgrades.yml` from v8.4.9 or earlier is automatically backed up to `upgrades.legacy-backup.yml`.
+4. **Class Roles:** `classes.yml` now supports `role: MELEE | RANGED | TANK | SUPPORT | HYBRID` (with smart item-based fallback for custom classes).
 
 ---
 

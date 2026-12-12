@@ -54,7 +54,7 @@ public class ConfigManager {
 
         settingsConfig = loadAndUpdateConfig("settings.yml");
         classesConfig = loadAndUpdateConfig("classes.yml");
-        upgradesConfig = loadAndUpdateConfig("upgrades.yml");
+        upgradesConfig = new YamlConfiguration();
 
         bossesConfig = loadAndUpdateConfig("bosses.yml");
         bossSkillConfig = loadAndUpdateConfig("bossskill.yml");

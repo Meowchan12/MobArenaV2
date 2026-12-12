@@ -65,12 +65,20 @@ public class TopCommand implements SubCommand {
             return true;
         }
 
-        ConfigurationSection summary = arena.getConfig() != null ? arena.getConfig().getConfigurationSection("last-match-summary") : null;
+        ConfigurationSection summary = arena.getMemoryMatchSummary();
         if (summary == null && arena.getConfig() != null) {
-            summary = arena.getConfig().getConfigurationSection("last-match");
+            summary = arena.getConfig().getConfigurationSection("last-match-summary");
+            if (summary == null) {
+                summary = arena.getConfig().getConfigurationSection("last-match");
+            }
         }
-        if (summary == null) {
-            summary = arena.getMemoryMatchSummary();
+        if (summary == null && plugin.getDatabaseManager() != null) {
+            try {
+                summary = plugin.getDatabaseManager().loadLatestMatchSummary(arena.getName()).get(2, java.util.concurrent.TimeUnit.SECONDS);
+                if (summary != null) {
+                    arena.setMemoryMatchSummary(summary);
+                }
+            } catch (Exception ignored) {}
         }
         if (summary == null) {
             sender.sendMessage("§cNo match history found for arena §e" + arena.getName() + "§c!");
@@ -207,9 +215,9 @@ public class TopCommand implements SubCommand {
             Arena a = plugin.getArenaManager().getArena(args[1]);
             List<String> list = new ArrayList<>(List.of("1", "2", "3", "detail"));
             if (a != null) {
-                ConfigurationSection sec = a.getConfig() != null ? a.getConfig().getConfigurationSection("last-match-summary.players") : null;
+                ConfigurationSection sec = a.getMemoryMatchSummary() != null ? a.getMemoryMatchSummary().getConfigurationSection("players") : null;
+                if (sec == null && a.getConfig() != null) sec = a.getConfig().getConfigurationSection("last-match-summary.players");
                 if (sec == null && a.getConfig() != null) sec = a.getConfig().getConfigurationSection("last-match.players");
-                if (sec == null && a.getMemoryMatchSummary() != null) sec = a.getMemoryMatchSummary().getConfigurationSection("players");
                 if (sec != null) {
                     for (String key : sec.getKeys(false)) {
                         String pName = sec.getString(key + ".name");
@@ -224,9 +232,9 @@ public class TopCommand implements SubCommand {
         if (args.length == 4 && args[2].equalsIgnoreCase("detail")) {
             Arena a = plugin.getArenaManager().getArena(args[1]);
             if (a != null) {
-                ConfigurationSection sec = a.getConfig() != null ? a.getConfig().getConfigurationSection("last-match-summary.players") : null;
+                ConfigurationSection sec = a.getMemoryMatchSummary() != null ? a.getMemoryMatchSummary().getConfigurationSection("players") : null;
+                if (sec == null && a.getConfig() != null) sec = a.getConfig().getConfigurationSection("last-match-summary.players");
                 if (sec == null && a.getConfig() != null) sec = a.getConfig().getConfigurationSection("last-match.players");
-                if (sec == null && a.getMemoryMatchSummary() != null) sec = a.getMemoryMatchSummary().getConfigurationSection("players");
                 if (sec != null) {
                     List<String> players = new ArrayList<>();
                     for (String key : sec.getKeys(false)) {

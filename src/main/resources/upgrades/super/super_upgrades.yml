@@ -1,0 +1,325 @@
+# ==========================================================
+# SUPER UPGRADES (10 ULTRA-RARE EVOLVED RELICS)
+# Replaces its paired Normal upgrade immediately on selection,
+# removing side effects and unlocking signature mechanics.
+# ==========================================================
+
+super_keen_edge:
+  enabled: true
+  tier: SUPER
+  category: VANGUARD
+  replaces: keen_edge
+  display-name: '&#FF4444&l★ SUPER: Keen Edge ★'
+  material: NETHERITE_SWORD
+  weight: 3
+  role-weights:
+    MELEE: 1.3
+    RANGED: 0.9
+    TANK: 1.0
+    SUPPORT: 0.85
+    HYBRID: 1.15
+  type: SUPER_KEEN_EDGE
+  max-level: 1
+  stats:
+    damage-percent: 42.0
+    first-strike-hp-threshold: 85.0
+    first-strike-bonus: 35.0
+    cleave-percent: 45.0
+    cleave-radius: 4.0
+  lore:
+    - '&7&m---------------------'
+    - '&e&lULTRA-RARE SUPER UPGRADE'
+    - '&a✔ Purifies Keen Edge: &fRemoves all incoming damage penalties!'
+    - '&fIncreases melee & ranged damage by &c+%stat:damage-percent%%&f.'
+    - '&fFirst Strike (>85% HP) deals &c+%stat:first-strike-bonus%% DMG&f.'
+    - '&b★ Cleave Arc: &fMelee swings cleave &c45% DMG &fin 4.0m!'
+    - '&d✦ Fusion Eligible'
+    - '&7&m---------------------'
+
+super_heartseeker:
+  enabled: true
+  tier: SUPER
+  category: VANGUARD
+  replaces: heartseeker
+  display-name: '&#FFAA00&l★ SUPER: Heartseeker ★'
+  material: END_CRYSTAL
+  weight: 3
+  role-weights:
+    MELEE: 1.25
+    RANGED: 1.25
+    TANK: 0.85
+    SUPPORT: 0.95
+    HYBRID: 1.2
+  type: SUPER_HEARTSEEKER
+  max-level: 1
+  stats:
+    crit-chance: 42.0
+    crit-multiplier: 2.10
+    vital-rend-percent: 5.0
+    vital-rend-boss-cap: 25.0
+    crit-heal: 1.0
+    icd-seconds: 0.8
+  lore:
+    - '&7&m---------------------'
+    - '&e&lULTRA-RARE SUPER UPGRADE'
+    - '&a✔ Purifies Heartseeker: &fRemoves non-crit damage penalty!'
+    - '&fGrants &c%stat:crit-chance%% Crit Chance &f(&e%stat:crit-multiplier%x DMG&f).'
+    - '&b★ Vital Rend: &fCrits inflict &d5% Current HP True DMG &7(Boss Cap: 25)'
+    - '&fand restore &a+1.0 HP &7(0.8s CD).'
+    - '&d✦ Fusion Eligible'
+    - '&7&m---------------------'
+
+super_overclocked_flurry:
+  enabled: true
+  tier: SUPER
+  category: VANGUARD
+  replaces: relentless_flurry
+  display-name: '&#00FFFF&l★ SUPER: Overclocked Flurry ★'
+  material: BEACON
+  weight: 3
+  role-weights:
+    MELEE: 1.35
+    RANGED: 0.75
+    TANK: 1.0
+    SUPPORT: 0.95
+    HYBRID: 1.15
+  type: SUPER_OVERCLOCKED_FLURRY
+  max-level: 1
+  stats:
+    attack-speed-percent: 55.0
+    target-i-frame-ticks: 2
+    hits-per-surge: 5
+    surge-speed-percent: 20.0
+    surge-seconds: 2.5
+  lore:
+    - '&7&m---------------------'
+    - '&e&lULTRA-RARE SUPER UPGRADE'
+    - '&a✔ Purifies Flurry: &fNo extra knockback or hunger penalty!'
+    - '&fPermanently grants &e+%stat:attack-speed-percent%% Attack Speed&f.'
+    - '&b★ Precision I-Frames: &fReduces mob hit delay to &e2 ticks (0.1s)&f!'
+    - '&fEvery 5 hits grants &b+20% Movement Speed &ffor 2.5s.'
+    - '&7&m---------------------'
+
+super_windforce_bowstring:
+  enabled: true
+  tier: SUPER
+  category: MARKSMAN
+  replaces: windforce_bowstring
+  display-name: '&#00FFAA&l★ SUPER: Windforce Bowstring ★'
+  material: BOW
+  weight: 3
+  role-weights:
+    MELEE: 0.25
+    RANGED: 2.0
+    TANK: 0.25
+    SUPPORT: 0.75
+    HYBRID: 1.2
+  type: SUPER_WINDFORCE_BOWSTRING
+  max-level: 1
+  stats:
+    velocity-bonus-percent: 60.0
+    projectile-damage-percent: 35.0
+    volley-every-shots: 3
+    bonus-arrows: 2
+    bonus-arrow-damage-percent: 45.0
+  lore:
+    - '&7&m---------------------'
+    - '&e&lULTRA-RARE SUPER UPGRADE'
+    - '&a✔ Purifies Windforce: &fRemoves melee damage penalty!'
+    - '&fIncreases arrow speed by &b+%stat:velocity-bonus-percent%% &f& Projectile DMG by &c+%stat:projectile-damage-percent%%&f.'
+    - '&b★ Gale Volley: &fEvery 3rd hit fires &e2 extra wind arrows &f(45% DMG) + knockback!'
+    - '&d✦ Fusion Eligible'
+    - '&7&m---------------------'
+
+super_executioners_toll:
+  enabled: true
+  tier: SUPER
+  category: VANGUARD
+  replaces: executioners_toll
+  display-name: '&#FF0055&l★ SUPER: Executioner''s Toll ★'
+  material: NETHERITE_HOE
+  weight: 2
+  role-weights:
+    MELEE: 1.25
+    RANGED: 1.15
+    TANK: 1.0
+    SUPPORT: 0.85
+    HYBRID: 1.15
+  type: SUPER_EXECUTIONERS_TOLL
+  max-level: 1
+  stats:
+    low-hp-threshold: 45.0
+    bonus-damage-percent: 45.0
+    execute-mob-percent: 15.0
+    execute-boss-percent: 8.0
+    explosion-damage: 20.0
+    explosion-radius: 4.0
+  lore:
+    - '&7&m---------------------'
+    - '&e&lULTRA-RARE SUPER UPGRADE'
+    - '&a✔ Purifies Executioner: &fRemoves high-HP damage penalty!'
+    - '&fDeals &c+%stat:bonus-damage-percent%% DMG &fto enemies below 45% HP.'
+    - '&b★ Guillotine: &fExecutes mobs <15% HP & Bosses <8% HP with 20 AoE thunder!'
+    - '&d✦ Fusion Eligible'
+    - '&7&m---------------------'
+
+super_dwarven_plate:
+  enabled: true
+  tier: SUPER
+  category: BULWARK
+  replaces: dwarven_plate
+  display-name: '&#CCCCCC&l★ SUPER: Dwarven Plate ★'
+  material: NETHERITE_CHESTPLATE
+  weight: 3
+  role-weights:
+    MELEE: 1.1
+    RANGED: 0.8
+    TANK: 1.55
+    SUPPORT: 1.0
+    HYBRID: 1.05
+  type: SUPER_DWARVEN_PLATE
+  max-level: 1
+  stats:
+    damage-reduction-percent: 30.0
+    knockback-resist-percent: 75.0
+    wave-shield-hp: 10.0
+    guard-cooldown-seconds: 12.0
+    guard-mitigation-percent: 60.0
+  lore:
+    - '&7&m---------------------'
+    - '&e&lULTRA-RARE SUPER UPGRADE'
+    - '&a✔ Purifies Dwarven Plate: &fRemoves all Speed & Attack Speed penalties!'
+    - '&fReduces all incoming damage by &b-%stat:damage-reduction-percent%% &f& grants &e+75% KB Resist&f.'
+    - '&b★ Bastion Guard: &f+10 Absorption/wave & blocks 60% of 1 heavy hit every 12s!'
+    - '&d✦ Fusion Eligible'
+    - '&7&m---------------------'
+
+super_crimson_leech:
+  enabled: true
+  tier: SUPER
+  category: BULWARK
+  replaces: crimson_leech
+  display-name: '&#CC0033&l★ SUPER: Crimson Leech ★'
+  material: NETHER_WART
+  weight: 3
+  role-weights:
+    MELEE: 1.35
+    RANGED: 1.0
+    TANK: 1.15
+    SUPPORT: 0.9
+    HYBRID: 1.15
+  type: SUPER_CRIMSON_LEECH
+  max-level: 1
+  stats:
+    lifesteal-percent: 12.0
+    max-heal-per-hit: 6.0
+    icd-seconds: 0.25
+    overheal-shield-cap: 10.0
+    kill-burst-damage: 10.0
+    kill-burst-radius: 3.5
+  lore:
+    - '&7&m---------------------'
+    - '&e&lULTRA-RARE SUPER UPGRADE'
+    - '&a✔ Purifies Crimson Leech: &fRemoves apple & potion healing penalty!'
+    - '&fSteals &c%stat:lifesteal-percent%% DMG &fas HP &7(Cap: 6.0/hit, 0.25s CD).'
+    - '&b★ Sanguine Overflow: &fOverheal becomes Absorption (Max 10 HP) + 10 AoE kill burst!'
+    - '&d✦ Fusion Eligible'
+    - '&7&m---------------------'
+
+super_phoenix_ember:
+  enabled: true
+  tier: SUPER
+  category: BULWARK
+  replaces: phoenix_ember
+  display-name: '&#FF6600&l★ SUPER: Phoenix Ember ★'
+  material: NETHER_STAR
+  weight: 2
+  role-weights:
+    MELEE: 1.1
+    RANGED: 1.05
+    TANK: 1.3
+    SUPPORT: 1.15
+    HYBRID: 1.1
+  type: SUPER_PHOENIX_EMBER
+  max-level: 1
+  stats:
+    passive-reduction-percent: 12.0
+    revive-heal-percent: 65.0
+    invuln-seconds: 2.5
+    shockwave-damage: 45.0
+    shockwave-radius: 7.0
+    cooldown-seconds: 90.0
+  lore:
+    - '&7&m---------------------'
+    - '&e&lULTRA-RARE SUPER UPGRADE'
+    - '&a✔ Purifies Phoenix Ember: &fRemoves the Ash damage penalty!'
+    - '&fPassive: &b-12% Damage Taken &ffrom all sources.'
+    - '&b★ Rebirth Flame: &fPrevents lethal death, restoring &a65% Max HP&f,'
+    - '&fgranting &e2.5s Invulnerability &f+ &c45 True DMG blast &7(90s CD)!'
+    - '&7&m---------------------'
+
+super_arc_coil:
+  enabled: true
+  tier: SUPER
+  category: ALCHEMY
+  replaces: arc_coil
+  display-name: '&#FFFF55&l★ SUPER: Arc Coil ★'
+  material: LIGHTNING_ROD
+  weight: 3
+  role-weights:
+    MELEE: 1.15
+    RANGED: 1.25
+    TANK: 0.95
+    SUPPORT: 1.25
+    HYBRID: 1.2
+  type: SUPER_ARC_COIL
+  max-level: 1
+  stats:
+    proc-chance: 45.0
+    chain-targets: 6
+    chain-radius: 6.5
+    chain-damage-percent: 75.0
+    orbital-interval-seconds: 6.0
+    orbital-radius: 14.0
+    orbital-max-targets: 4
+    orbital-flat-damage: 25.0
+    orbital-percent-hp: 8.0
+    orbital-boss-cap: 120.0
+  lore:
+    - '&7&m---------------------'
+    - '&e&lULTRA-RARE SUPER UPGRADE'
+    - '&a✔ Purifies Arc Coil: &fRemoves 1v1 Boss damage penalty!'
+    - '&f45% chance to chain lightning to &e6 foes (75% DMG)&f.'
+    - '&b★ Orbital Discharge: &fEvery 6s strikes 4 foes (14m) for &d25 + 8% HP True DMG &7(Boss Cap: 120)!'
+    - '&7&m---------------------'
+
+super_tinkerers_blessing:
+  enabled: true
+  tier: SUPER
+  category: UTILITY
+  replaces: tinkerers_whetstone
+  display-name: '&#FFAA00&l★ SUPER: Tinkerer''s Blessing ★'
+  material: ANVIL
+  weight: 2
+  role-weights:
+    MELEE: 1.15
+    RANGED: 1.1
+    TANK: 1.2
+    SUPPORT: 1.1
+    HYBRID: 1.15
+  type: SUPER_TINKERERS_BLESSING
+  max-level: 1
+  stats:
+    durability-save-chance: 90.0
+    wave-repair-amount: 150
+    bonus-damage-percent: 10.0
+    bonus-reduction-percent: 10.0
+    shard-drop-chance: 25.0
+    shard-heal: 3.0
+  lore:
+    - '&7&m---------------------'
+    - '&e&lULTRA-RARE SUPER UPGRADE'
+    - '&f90% durability protection & +150 durability repair every wave.'
+    - '&b★ Masterwork Temper: &f+10% Total Damage & -10% Damage Taken!'
+    - '&f25% kill chance for Forge Shards restoring 10% durability + &a3.0 HP&f.'
+    - '&7&m---------------------'

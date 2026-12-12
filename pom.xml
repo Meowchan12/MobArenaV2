@@ -6,7 +6,7 @@
 
     <groupId>vn.meowchan12</groupId>
     <artifactId>MobArenav2</artifactId>
-    <version>8.4.5</version>
+    <version>8.4.10</version>
     <packaging>jar</packaging>
 
     <name>MobArenav2</name>

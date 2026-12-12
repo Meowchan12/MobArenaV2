@@ -247,6 +247,11 @@ public class WaveManager {
                         clearDroppedItems(arena);
 
                         distributeWaveRewards(arena, arena.getCurrentWave());
+                        if (plugin.getUpgradeRegistry() != null) {
+                            for (Player p : arena.getPlayersAsObjects()) {
+                                plugin.getUpgradeRegistry().dispatchWaveEnd(p, arena);
+                            }
+                        }
                         for (Player p : arena.getPlayersAsObjects()) {
                             p.playSound(p.getLocation(), org.bukkit.Sound.ENTITY_PLAYER_LEVELUP, 1.0f, 1.2f);
                         }

@@ -86,7 +86,29 @@ public class Arena {
     public boolean isRunning() { return isRunning; }
     public void setRunning(boolean running) { this.isRunning = running; }
     public int getCurrentWave() { return currentWave; }
-    public void setCurrentWave(int currentWave) { this.currentWave = currentWave; }
+    public void setCurrentWave(int currentWave) {
+        this.currentWave = currentWave;
+        clearWavePredictionsCache();
+    }
+
+    // [v8.4.6 OPTIMIZATION]: Cached wave prediction metrics for Scoreboard
+    private String cachedNextBossWave = null;
+    private String cachedNextSupplyWave = null;
+    private int cachedWaveLookup = -1;
+
+    public String getCachedNextBossWave() { return cachedNextBossWave; }
+    public String getCachedNextSupplyWave() { return cachedNextSupplyWave; }
+    public int getCachedWaveLookup() { return cachedWaveLookup; }
+    public void setCachedWavePredictions(int wave, String nextBoss, String nextSupply) {
+        this.cachedWaveLookup = wave;
+        this.cachedNextBossWave = nextBoss;
+        this.cachedNextSupplyWave = nextSupply;
+    }
+    public void clearWavePredictionsCache() {
+        this.cachedWaveLookup = -1;
+        this.cachedNextBossWave = null;
+        this.cachedNextSupplyWave = null;
+    }
 
     public boolean isVoting() { return isVoting; }
     public void setVoting(boolean voting) { this.isVoting = voting; }
@@ -138,16 +160,34 @@ public class Arena {
     }
 
     public Set<UUID> getActivePlayers() {
-        Set<UUID> active = new HashSet<>(playerProfiles.keySet());
-        active.removeAll(spectators);
+        Set<UUID> active = new HashSet<>();
+        for (UUID uuid : playerProfiles.keySet()) {
+            if (!spectators.contains(uuid)) {
+                active.add(uuid);
+            }
+        }
         return active;
     }
 
+    public int getActivePlayerCount() {
+        int count = 0;
+        for (UUID uuid : playerProfiles.keySet()) {
+            if (!spectators.contains(uuid)) count++;
+        }
+        return count;
+    }
+
+    public boolean isPlayerActive(UUID uuid) {
+        return uuid != null && playerProfiles.containsKey(uuid) && !spectators.contains(uuid);
+    }
+
     public List<Player> getPlayersAsObjects() {
-        List<Player> players = new ArrayList<>();
-        for (UUID uuid : getActivePlayers()) {
-            Player p = Bukkit.getPlayer(uuid);
-            if (p != null) players.add(p);
+        List<Player> players = new ArrayList<>(playerProfiles.size());
+        for (UUID uuid : playerProfiles.keySet()) {
+            if (!spectators.contains(uuid)) {
+                Player p = Bukkit.getPlayer(uuid);
+                if (p != null && p.isOnline()) players.add(p);
+            }
         }
         return players;
     }
@@ -541,23 +581,15 @@ public class Arena {
             String startedAtStr = (matchStartTime > 0) ? sdf.format(new java.util.Date(matchStartTime)) : "Unknown";
             String endedAtStr = sdf.format(new java.util.Date(matchEnd));
 
-            config.set("last-match.wave", this.currentWave);
-            config.set("last-match.max-waves", maxWaves);
-            config.set("last-match.is-endless", this.isEndlessMode);
-            config.set("last-match.duration", durationStr);
-            config.set("last-match.duration-seconds", elapsedSec);
-            config.set("last-match.started-at", startedAtStr);
-            config.set("last-match.ended-at", endedAtStr);
-            config.set("last-match.players", null);
-
-            config.set("last-match-summary.wave", this.currentWave);
-            config.set("last-match-summary.max-waves", maxWaves);
-            config.set("last-match-summary.endless", this.isEndlessMode);
-            config.set("last-match-summary.duration", durationStr);
-            config.set("last-match-summary.duration-seconds", elapsedSec);
-            config.set("last-match-summary.started-at", startedAtStr);
-            config.set("last-match-summary.ended-at", endedAtStr);
-            config.set("last-match-summary.players", null);
+            // [v8.4.8]: Build clean in-memory summary decoupled from arena config
+            org.bukkit.configuration.file.YamlConfiguration matchSummary = new org.bukkit.configuration.file.YamlConfiguration();
+            matchSummary.set("wave", this.currentWave);
+            matchSummary.set("max-waves", maxWaves);
+            matchSummary.set("endless", this.isEndlessMode);
+            matchSummary.set("duration", durationStr);
+            matchSummary.set("duration-seconds", elapsedSec);
+            matchSummary.set("started-at", startedAtStr);
+            matchSummary.set("ended-at", endedAtStr);
 
             List<ArenaPlayerProfile> mvps = new ArrayList<>(allProfiles.values());
             mvps.sort((a, b) -> Integer.compare(b.getKills(), a.getKills()));
@@ -577,21 +609,13 @@ public class Arena {
                     topClasses[i] = prof.getSelectedClass() != null ? prof.getSelectedClass() : "None";
                 }
 
-                String path = "last-match.players." + prof.getPlayerUUID().toString();
-                config.set(path + ".name", pName);
-                config.set(path + ".class", prof.getSelectedClass() != null ? prof.getSelectedClass() : "None");
-                config.set(path + ".kills", prof.getKills());
-                config.set(path + ".damage", prof.getDamageDealt());
-                config.set(path + ".damageTaken", prof.getDamageTaken());
-                config.set(path + ".bossKills", prof.getBossKills());
-
-                String pathSummary = "last-match-summary.players." + prof.getPlayerUUID().toString();
-                config.set(pathSummary + ".name", pName);
-                config.set(pathSummary + ".class", prof.getSelectedClass() != null ? prof.getSelectedClass() : "None");
-                config.set(pathSummary + ".kills", prof.getKills());
-                config.set(pathSummary + ".damage", prof.getDamageDealt());
-                config.set(pathSummary + ".damageTaken", prof.getDamageTaken());
-                config.set(pathSummary + ".bossKills", prof.getBossKills());
+                String pathSummary = "players." + prof.getPlayerUUID().toString();
+                matchSummary.set(pathSummary + ".name", pName);
+                matchSummary.set(pathSummary + ".class", prof.getSelectedClass() != null ? prof.getSelectedClass() : "None");
+                matchSummary.set(pathSummary + ".kills", prof.getKills());
+                matchSummary.set(pathSummary + ".damage", prof.getDamageDealt());
+                matchSummary.set(pathSummary + ".damageTaken", prof.getDamageTaken());
+                matchSummary.set(pathSummary + ".bossKills", prof.getBossKills());
 
                 // Save all upgrades acquired by this player in this match (Prioritizing immutable history over cleared active map)
                 Map<String, Integer> matchUps = new LinkedHashMap<>(prof.getMatchUpgradesHistory());
@@ -599,14 +623,26 @@ public class Arena {
                     matchUps.putAll(prof.getOwnedUpgrades());
                 }
                 for (Map.Entry<String, Integer> upEntry : matchUps.entrySet()) {
-                    config.set(path + ".upgrades." + upEntry.getKey(), upEntry.getValue());
-                    config.set(pathSummary + ".upgrades." + upEntry.getKey(), upEntry.getValue());
+                    matchSummary.set(pathSummary + ".upgrades." + upEntry.getKey(), upEntry.getValue());
                 }
 
                 plugin.getUserDataManager().addStats(prof.getPlayerUUID(), prof.getKills(), isVictory, this.currentWave, prof.getSelectedClass(), prof.getBossKills(), prof.getDamageDealt(), prof.getDamageTaken(), elapsedSec);
             }
-            this.memoryMatchSummary = config.getConfigurationSection("last-match-summary");
-            plugin.getConfigManager().saveArenaCoords(this);
+
+            // Store directly in RAM for 0ms retrieval by GUIs and commands
+            this.memoryMatchSummary = matchSummary;
+
+            // Asynchronously persist to SQLite/MySQL database (WAL Mode)
+            if (plugin.getDatabaseManager() != null) {
+                plugin.getDatabaseManager().saveMatchHistoryAsync(this.name, matchSummary);
+            }
+
+            // Remove legacy dirty sections from config if present and do NOT pollute arena config
+            if (config != null && (config.contains("last-match") || config.contains("last-match-summary"))) {
+                config.set("last-match", null);
+                config.set("last-match-summary", null);
+                plugin.getConfigManager().saveArenaCoords(this);
+            }
 
             if (isVictory) {
                 for (UUID uuid : playerProfiles.keySet()) {

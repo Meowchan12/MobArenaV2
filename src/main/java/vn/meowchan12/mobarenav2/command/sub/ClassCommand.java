@@ -20,7 +20,7 @@ public class ClassCommand implements SubCommand {
 
     @Override
     public String getPermission() {
-        return "mobarenav2.player.join";
+        return "mobarenav2.player.class";
     }
 
     @Override

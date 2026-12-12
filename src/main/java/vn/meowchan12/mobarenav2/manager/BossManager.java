@@ -64,31 +64,44 @@ public class BossManager {
         plugin.getLogger().info("[MobArenav2] Boss and Skill configurations validated and reloaded.");
     }
 
-    // --- [MỚI] BỘ LỌC LỖI CHO BOSSES.YML ---
+    // --- [v8.4.7]: BỘ LỌC LỖI CHO BOSSES.YML VỚI ĐỊNH VỊ DÒNG LỖI (LINE NUMBER) ---
     private void validateBossConfig() {
         for (String bossKey : new java.util.ArrayList<>(bossesConfig.getKeys(false))) {
+            // [v8.4.7 FIX]: Bỏ qua các section cấu hình hệ thống (settings, global, header)
+            if (bossKey.equalsIgnoreCase("settings") || bossKey.equalsIgnoreCase("global") || bossKey.equalsIgnoreCase("header") || bossKey.equalsIgnoreCase("metadata")) {
+                continue;
+            }
+
             try {
                 if (!bossesConfig.contains(bossKey + ".type")) {
-                    throw new InvalidConfigurationException("Missing mandatory 'type' (Entity Type) for the boss.", "bosses.yml", bossKey);
+                    int line = InvalidConfigurationException.findLineNumber(bossesFile, bossKey, "type");
+                    throw new InvalidConfigurationException("Missing mandatory 'type' (Entity Type) for the boss.", "bosses.yml", bossKey, line);
                 }
 
                 String entityTypeStr = bossesConfig.getString(bossKey + ".type");
+                if (entityTypeStr == null || entityTypeStr.trim().isEmpty()) {
+                    int line = InvalidConfigurationException.findLineNumber(bossesFile, bossKey, "type");
+                    throw new InvalidConfigurationException("The 'type' field cannot be blank.", "bosses.yml", bossKey, line);
+                }
+
                 // Normalize entity type: replace spaces with underscores, uppercase
                 String normalizedType = entityTypeStr.replace(" ", "_").toUpperCase();
                 try {
                     EntityType.valueOf(normalizedType);
                 } catch (IllegalArgumentException e) {
-                    throw new InvalidConfigurationException("Invalid EntityType '" + entityTypeStr + "'. This mob does not exist in Minecraft.", "bosses.yml", bossKey);
+                    int line = InvalidConfigurationException.findLineNumber(bossesFile, bossKey, "type");
+                    throw new InvalidConfigurationException("Invalid EntityType '" + entityTypeStr + "'. This mob does not exist in Minecraft 1.21.4.", "bosses.yml", bossKey, line);
                 }
 
                 if (bossesConfig.contains(bossKey + ".HP") && !bossesConfig.isDouble(bossKey + ".HP") && !bossesConfig.isInt(bossKey + ".HP")) {
-                    throw new InvalidConfigurationException("The 'HP' attribute must be a numeric value.", "bosses.yml", bossKey);
+                    int line = InvalidConfigurationException.findLineNumber(bossesFile, bossKey, "HP");
+                    throw new InvalidConfigurationException("The 'HP' attribute must be a numeric value.", "bosses.yml", bossKey, line);
                 }
 
             } catch (InvalidConfigurationException e) {
                 plugin.getLogger().severe("========================================");
                 plugin.getLogger().severe("[MobArenav2] ⛔ BOSS CONFIGURATION ERROR ⛔");
-                plugin.getLogger().severe("[MobArenav2] File: " + e.getFileName() + " | Boss: " + e.getSection());
+                plugin.getLogger().severe("[MobArenav2] File: " + e.getFormattedLocation() + " | Boss: [" + e.getSection() + "]");
                 plugin.getLogger().severe("[MobArenav2] Error: " + e.getMessage());
                 plugin.getLogger().severe("[MobArenav2] Action: This boss will be kept but might not spawn correctly.");
                 plugin.getLogger().severe("========================================");
@@ -98,17 +111,23 @@ public class BossManager {
         }
     }
 
-    // --- [MỚI] BỘ LỌC LỖI CHO BOSSSKILL.YML ---
+    // --- [v8.4.7]: BỘ LỌC LỖI CHO BOSSSKILL.YML VỚI ĐỊNH VỊ DÒNG LỖI ---
     private void validateSkillConfig() {
         for (String skillKey : skillsConfig.getKeys(false)) {
+            // Bỏ qua các section cấu hình hệ thống
+            if (skillKey.equalsIgnoreCase("settings") || skillKey.equalsIgnoreCase("global") || skillKey.equalsIgnoreCase("header") || skillKey.equalsIgnoreCase("metadata")) {
+                continue;
+            }
+
             try {
                 if (!skillsConfig.contains(skillKey + ".type")) {
-                    throw new InvalidConfigurationException("Missing mandatory 'type' for the skill action.", "bossskill.yml", skillKey);
+                    int line = InvalidConfigurationException.findLineNumber(skillsFile, skillKey, "type");
+                    throw new InvalidConfigurationException("Missing mandatory 'type' for the skill action.", "bossskill.yml", skillKey, line);
                 }
             } catch (InvalidConfigurationException e) {
                 plugin.getLogger().severe("========================================");
                 plugin.getLogger().severe("[MobArenav2] ⛔ SKILL CONFIGURATION ERROR ⛔");
-                plugin.getLogger().severe("[MobArenav2] File: " + e.getFileName() + " | Skill: " + e.getSection());
+                plugin.getLogger().severe("[MobArenav2] File: " + e.getFormattedLocation() + " | Skill: [" + e.getSection() + "]");
                 plugin.getLogger().severe("[MobArenav2] Error: " + e.getMessage());
                 plugin.getLogger().severe("========================================");
                 // Xóa skill lỗi khỏi RAM

@@ -29,12 +29,20 @@ public class MatchDetailGUI {
     public static boolean open(Player viewer, Arena arena, String targetName, MobArenav2 plugin) {
         if (viewer == null || arena == null || targetName == null) return false;
 
-        ConfigurationSection summary = arena.getConfig() != null ? arena.getConfig().getConfigurationSection("last-match-summary") : null;
+        ConfigurationSection summary = arena.getMemoryMatchSummary();
         if (summary == null && arena.getConfig() != null) {
-            summary = arena.getConfig().getConfigurationSection("last-match");
+            summary = arena.getConfig().getConfigurationSection("last-match-summary");
+            if (summary == null) {
+                summary = arena.getConfig().getConfigurationSection("last-match");
+            }
         }
-        if (summary == null) {
-            summary = arena.getMemoryMatchSummary();
+        if (summary == null && plugin.getDatabaseManager() != null) {
+            try {
+                summary = plugin.getDatabaseManager().loadLatestMatchSummary(arena.getName()).get(2, java.util.concurrent.TimeUnit.SECONDS);
+                if (summary != null) {
+                    arena.setMemoryMatchSummary(summary);
+                }
+            } catch (Exception ignored) {}
         }
         if (summary == null) {
             viewer.sendMessage("§c[MobArenav2] No match history found for arena §e" + arena.getName() + "§c!");
@@ -108,7 +116,9 @@ public class MatchDetailGUI {
 
         // Build GUI
         String title = "Match Details: " + resolvedName;
-        Inventory gui = Bukkit.createInventory(null, 54, ColorUtils.toAdventure("&8Match Details: &6" + resolvedName));
+        ArenaGuiHolder holder = new ArenaGuiHolder(ArenaGuiHolder.GuiType.MATCH_DETAIL, resolvedName);
+        Inventory gui = Bukkit.createInventory(holder, 54, ColorUtils.toAdventure("&8Match Details: &6" + resolvedName));
+        holder.setInventory(gui);
 
         // Fill background borders
         ItemStack border = createItem(Material.GRAY_STAINED_GLASS_PANE, " ", null);

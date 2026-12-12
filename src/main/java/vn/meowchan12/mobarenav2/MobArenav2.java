@@ -8,7 +8,6 @@ import org.bukkit.plugin.RegisteredServiceProvider;
 import org.bukkit.plugin.java.JavaPlugin;
 
 import vn.meowchan12.mobarenav2.arena.Arena;
-import vn.meowchan12.mobarenav2.arena.UpgradeGUI;
 import vn.meowchan12.mobarenav2.command.ArenaCommand;
 import vn.meowchan12.mobarenav2.listener.ArenaCombatListener;
 import vn.meowchan12.mobarenav2.listener.ArenaMobCombatListener;
@@ -54,6 +53,8 @@ public final class MobArenav2 extends JavaPlugin {
     private vn.meowchan12.mobarenav2.arena.ArenaMemoryManager arenaMemoryManager;
     private vn.meowchan12.mobarenav2.service.SupportMobService supportMobService;
     private vn.meowchan12.mobarenav2.upgrade.fusion.FusionManager fusionManager;
+    private vn.meowchan12.mobarenav2.upgrade.service.UpgradeRollEngine upgradeRollEngine;
+    private vn.meowchan12.mobarenav2.upgrade.service.UpgradeApplierService upgradeApplierService;
     private MessageManager messageManager;
 
     @Override
@@ -106,6 +107,8 @@ public final class MobArenav2 extends JavaPlugin {
         this.notificationService = new vn.meowchan12.mobarenav2.service.NotificationService(this);
         this.supportMobService = new vn.meowchan12.mobarenav2.service.SupportMobService(this);
         this.fusionManager = new vn.meowchan12.mobarenav2.upgrade.fusion.FusionManager(this);
+        this.upgradeRollEngine = new vn.meowchan12.mobarenav2.upgrade.service.UpgradeRollEngine(this);
+        this.upgradeApplierService = new vn.meowchan12.mobarenav2.upgrade.service.UpgradeApplierService(this);
         this.synergyManager = new vn.meowchan12.mobarenav2.upgrade.SynergyManager(this);
         this.shopManager = new vn.meowchan12.mobarenav2.shop.manager.ShopManager(this);
         this.ultimateManager = new vn.meowchan12.mobarenav2.shop.ultimate.UltimateManager(this);
@@ -125,9 +128,8 @@ public final class MobArenav2 extends JavaPlugin {
         getServer().getPluginManager().registerEvents(new SupplyListener(this), this);
         getServer().getPluginManager().registerEvents(new MobAIListener(this, this.arenaManager), this);
         getServer().getPluginManager().registerEvents(new vn.meowchan12.mobarenav2.pipeline.CombatPipeline(this), this);
-        getServer().getPluginManager().registerEvents(new UpgradeGUI(this), this);
-        getServer().getPluginManager().registerEvents(new vn.meowchan12.mobarenav2.arena.FusionDraftGUI(this), this);
-        getServer().getPluginManager().registerEvents(new vn.meowchan12.mobarenav2.arena.UltimatePreviewGUI(this), this);
+        getServer().getPluginManager().registerEvents(new vn.meowchan12.mobarenav2.listener.UpgradeCombatListener(this), this);
+        getServer().getPluginManager().registerEvents(new vn.meowchan12.mobarenav2.upgrade.gui.UpgradeGuiListener(this), this);
         getServer().getPluginManager().registerEvents(new vn.meowchan12.mobarenav2.shop.gui.ShopGUI(this, this.shopManager), this);
         getServer().getPluginManager().registerEvents(new vn.meowchan12.mobarenav2.shop.ultimate.UltimateListener(this, this.ultimateManager), this);
 
@@ -224,5 +226,7 @@ public final class MobArenav2 extends JavaPlugin {
     public vn.meowchan12.mobarenav2.arena.ArenaMemoryManager getArenaMemoryManager() { return arenaMemoryManager; }
     public vn.meowchan12.mobarenav2.service.SupportMobService getSupportMobService() { return supportMobService; }
     public vn.meowchan12.mobarenav2.upgrade.fusion.FusionManager getFusionManager() { return fusionManager; }
+    public vn.meowchan12.mobarenav2.upgrade.service.UpgradeRollEngine getUpgradeRollEngine() { return upgradeRollEngine; }
+    public vn.meowchan12.mobarenav2.upgrade.service.UpgradeApplierService getUpgradeApplierService() { return upgradeApplierService; }
     public MessageManager getMessageManager() { return messageManager; }
 }

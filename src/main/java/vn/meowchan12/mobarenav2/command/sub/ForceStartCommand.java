@@ -18,7 +18,7 @@ public class ForceStartCommand implements SubCommand {
 
     @Override
     public String getPermission() {
-        return "mobarenav2.admin";
+        return "mobarenav2.admin.forcestart";
     }
 
     @Override
@@ -68,6 +68,7 @@ public class ForceStartCommand implements SubCommand {
 
     @Override
     public List<String> tabComplete(CommandSender sender, String[] args, MobArenav2 plugin) {
+        if (!hasPermission(sender, args[0])) return Collections.emptyList();
         if (args.length == 2) {
             List<String> list = new ArrayList<>();
             for (var a : plugin.getArenaManager().getAllArenas()) {

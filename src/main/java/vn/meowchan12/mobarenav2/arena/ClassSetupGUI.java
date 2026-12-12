@@ -16,7 +16,9 @@ import java.util.List;
 public class ClassSetupGUI {
 
     public static void open(Player player, MobArenav2 plugin, String className) {
-        Inventory gui = Bukkit.createInventory(null, 54, Component.text("Setup Class: " + className));
+        ArenaGuiHolder holder = new ArenaGuiHolder(ArenaGuiHolder.GuiType.SETUP_CLASS, className);
+        Inventory gui = Bukkit.createInventory(holder, 54, Component.text("Setup Class: " + className));
+        holder.setInventory(gui);
 
         // 1. Tải Giáp (Armor) vào Hàng 1
         ItemStack[] armor = plugin.getClassManager().getClassArmor(className);

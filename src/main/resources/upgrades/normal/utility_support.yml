@@ -1,0 +1,240 @@
+# ==========================================================
+# NORMAL UPGRADES: UTILITY, MOBILITY, SUPPORT & ECONOMY (#33 - #40)
+# ==========================================================
+
+gale_stride:
+  enabled: true
+  category: UTILITY
+  display-name: '&#55FFFF&lGale Stride &8[Lv.%current_level%/%max_level%]'
+  material: FEATHER
+  weight: 38
+  role-weights:
+    MELEE: 1.15
+    RANGED: 1.3
+    TANK: 0.9
+    SUPPORT: 1.2
+    HYBRID: 1.2
+  type: GALE_STRIDE
+  max-level: 3
+  stats:
+    move-speed-percent: [10.0, 18.0, 26.0]
+    fall-reduction-percent: [40.0, 70.0, 100.0]
+    dodge-chance: [0.0, 0.0, 8.0]
+  side-effect:
+    enabled: true
+    extra-knockback-percent: [15.0, 20.0, 25.0]
+    max-hp-penalty: [0.0, 0.0, 2.0]
+  lore:
+    - '&7&m---------------------'
+    - '&fIncreases Movement Speed by &b+%stat:move-speed-percent%% &f& reduces fall damage by &e%stat:fall-reduction-percent%%&f.'
+    - '&e★ Lv.3 Bonus: &f100% Fall Immunity & &b+8% Dodge Chance&f!'
+    - '&7Next Level: &b+%next:move-speed-percent%% Speed'
+    - '&c✖ Side Effect: &7Take &c+%side:extra-knockback-percent%% Knockback &7(Lv.3: -2 Max HP).'
+    - '&7&m---------------------'
+
+phantom_step:
+  enabled: true
+  category: UTILITY
+  display-name: '&#FFFF55&lPhantom Step &8[Lv.%current_level%/%max_level%]'
+  material: PHANTOM_MEMBRANE
+  weight: 28
+  role-weights:
+    MELEE: 1.0
+    RANGED: 1.25
+    TANK: 0.75
+    SUPPORT: 1.15
+    HYBRID: 1.1
+  type: PHANTOM_STEP
+  max-level: 3
+  stats:
+    trigger-hp-percent: 30.0
+    invis-seconds: [1.8, 2.2, 2.5]
+    decoy-seconds: [3.0, 4.0, 5.0]
+    speed-bonus-percent: [0.0, 25.0, 25.0]
+    explosion-damage: [0.0, 0.0, 12.0]
+    cooldown-seconds: [35.0, 28.0, 22.0]
+  side-effect:
+    enabled: true
+    stealth-damage-penalty-percent: 50.0
+  lore:
+    - '&7&m---------------------'
+    - '&fBelow 30% HP, vanish for &e%stat:invis-seconds%s &f& spawn a Decoy (&e%stat:decoy-seconds%s&f) taunting mobs. &8(%stat:cooldown-seconds%s CD)'
+    - '&e★ Lv.3 Bonus: &fDecoy explodes on expiry for &c12 DMG &f& Blindness (3s).'
+    - '&7Next Level: &e%next:cooldown-seconds%s Cooldown'
+    - '&c✖ Side Effect: &7Deal &c-%side:stealth-damage-penalty-percent%% DMG &7while vanished.'
+    - '&7&m---------------------'
+
+field_medics_lantern:
+  enabled: true
+  category: UTILITY
+  display-name: '&#55FF55&lField Medic''s Lantern &8[Lv.%current_level%/%max_level%]'
+  material: LANTERN
+  weight: 30
+  role-weights:
+    MELEE: 0.85
+    RANGED: 0.9
+    TANK: 1.1
+    SUPPORT: 1.85
+    HYBRID: 1.05
+  type: FIELD_MEDICS_LANTERN
+  max-level: 3
+  stats:
+    wave-ally-heal: [3.0, 5.0, 7.0]
+    wave-radius: [8.0, 10.0, 12.0]
+    kills-per-pulse: [5, 4, 3]
+    pulse-ally-heal: [1.5, 2.5, 3.5]
+    pulse-radius: [8.0, 8.0, 10.0]
+  lore:
+    - '&7&m---------------------'
+    - '&fHeals nearby teammates (&e%stat:wave-radius%m&f) for &a+%stat:wave-ally-heal% HP &fat wave start.'
+    - '&fEvery &e%stat:kills-per-pulse% kills&f heals allies for &a+%stat:pulse-ally-heal% HP&f. &8(Lv.3 grants Speed I)'
+    - '&7Next Level: &a+%next:wave-ally-heal% Wave Heal &7| &a+%next:pulse-ally-heal% Kill Heal'
+    - '&a✔ Co-op Support: &7Applies to allies cleanly with no stat penalty.'
+    - '&7&m---------------------'
+
+warlords_banner:
+  enabled: true
+  category: UTILITY
+  display-name: '&#FF5555&lWarlord''s Banner &8[Lv.%current_level%/%max_level%]'
+  material: RED_BANNER
+  weight: 30
+  role-weights:
+    MELEE: 1.1
+    RANGED: 0.95
+    TANK: 1.25
+    SUPPORT: 1.8
+    HYBRID: 1.15
+  type: WARLORDS_BANNER
+  max-level: 3
+  stats:
+    radius: [6.0, 8.0, 10.0]
+    damage-bonus-percent: [6.0, 10.0, 14.0]
+    attack-speed-percent: [0.0, 8.0, 12.0]
+    absorption-shield: [0.0, 0.0, 2.0]
+    duration-seconds: [5.0, 6.0, 6.0]
+    cooldown-seconds: [12.0, 10.0, 9.0]
+  side-effect:
+    enabled: true
+    aggro-radius: 8.0
+  lore:
+    - '&7&m---------------------'
+    - '&fPlants a rally aura (&e%stat:radius%m&f) granting you & allies &c+%stat:damage-bonus-percent%% DMG &f(&e%stat:duration-seconds%s&f). &8(%stat:cooldown-seconds%s CD)'
+    - '&e★ Lv.2/3 Bonus: &fAdds +%stat:attack-speed-percent%% Attack Speed & +2.0 Absorption.'
+    - '&7Next Level: &c+%next:damage-bonus-percent%% Aura DMG &7| &e%next:cooldown-seconds%s CD'
+    - '&c✖ Side Effect: &7Banner pulse draws nearby mob aggro within 8m.'
+    - '&7&m---------------------'
+
+midas_purse:
+  enabled: true
+  category: UTILITY
+  display-name: '&#FFAA00&lMidas Purse &8[Lv.%current_level%/%max_level%]'
+  material: GOLD_INGOT
+  weight: 30
+  role-weights:
+    MELEE: 1.0
+    RANGED: 1.0
+    TANK: 1.0
+    SUPPORT: 1.15
+    HYBRID: 1.05
+  type: MIDAS_PURSE
+  max-level: 4
+  stats:
+    vault-bonus-percent: [20.0, 40.0, 65.0, 90.0]
+    witch-bonus-cash: [0.0, 0.0, 150.0, 150.0]
+    boss-bonus-cash: [0.0, 0.0, 0.0, 1500.0]
+  side-effect:
+    enabled: true
+    damage-penalty-percent: [5.0, 6.0, 8.0, 10.0]
+  lore:
+    - '&7&m---------------------'
+    - '&fIncreases Vault money rewards by &6+%stat:vault-bonus-percent%%&f.'
+    - '&e★ Lv.3/4 Bonus: &fExtra cash on Witch ($150) & Boss ($1,500) kills.'
+    - '&7Next Level: &6+%next:vault-bonus-percent%% Vault Rewards'
+    - '&c✖ Side Effect: &7Heavy gold pouch reduces combat damage by &c-%side:damage-penalty-percent%%&7.'
+    - '&7&m---------------------'
+
+tinkerers_whetstone:
+  enabled: true
+  category: UTILITY
+  display-name: '&#CCCCCC&lTinkerer''s Whetstone &8[Lv.%current_level%/%max_level%]'
+  material: GRINDSTONE
+  weight: 30
+  role-weights:
+    MELEE: 1.15
+    RANGED: 1.05
+    TANK: 1.2
+    SUPPORT: 1.05
+    HYBRID: 1.1
+  type: TINKERERS_WHETSTONE
+  max-level: 3
+  stats:
+    durability-save-chance: [25.0, 40.0, 55.0]
+    wave-repair-amount: [15, 30, 50]
+    kill-repair-amount: [0, 0, 2]
+  lore:
+    - '&7&m---------------------'
+    - '&a%stat:durability-save-chance%% &fchance to prevent gear durability loss.'
+    - '&fRepairs &e+%stat:wave-repair-amount% durability &fon all items at wave end.'
+    - '&e★ Lv.3 Bonus: &fEvery kill repairs +2 durability on your main gear.'
+    - '&a✔ Pure Utility: &7No side effect penalty.'
+    - '&7&m---------------------'
+
+scavengers_charm:
+  enabled: true
+  category: UTILITY
+  display-name: '&#3399FF&lScavenger''s Charm &8[Lv.%current_level%/%max_level%]'
+  material: EXPERIENCE_BOTTLE
+  weight: 34
+  role-weights:
+    MELEE: 1.1
+    RANGED: 1.3
+    TANK: 1.0
+    SUPPORT: 1.15
+    HYBRID: 1.15
+  type: SCAVENGERS_CHARM
+  max-level: 3
+  stats:
+    drop-chance: [20.0, 32.0, 45.0]
+    heal-amount: [2.0, 2.5, 3.5]
+    food-amount: [2, 3, 4]
+    arrow-refund: [1, 1, 2]
+    magnet-radius: 12.0
+    speed-seconds: [0.0, 0.0, 2.0]
+  lore:
+    - '&7&m---------------------'
+    - '&b%stat:drop-chance%% &fchance on kill to drop magnetic Supply Wisps (12m).'
+    - '&fRestores &a+%stat:heal-amount% HP&f, &e+%stat:food-amount% Food&f, & &f+%stat:arrow-refund% Arrow(s) &8(if carrying a bow).'
+    - '&e★ Lv.3 Bonus: &fGrants Speed I (2s) on pickup.'
+    - '&a✔ Pure Utility: &7No side effect penalty.'
+    - '&7&m---------------------'
+
+fortunes_coin:
+  enabled: true
+  category: UTILITY
+  display-name: '&#FFD700&lFortune''s Coin &8[Lv.%current_level%/%max_level%]'
+  material: SUNFLOWER
+  weight: 24
+  role-weights:
+    MELEE: 1.0
+    RANGED: 1.0
+    TANK: 1.0
+    SUPPORT: 1.05
+    HYBRID: 1.05
+  type: FORTUNES_COIN
+  max-level: 3
+  stats:
+    wave-interval: [5, 4, 3]
+    vault-prize: [2500.0, 5000.0, 8500.0]
+    shield-prize: [6.0, 8.0, 10.0]
+    damage-prize-percent: [12.0, 16.0, 20.0]
+    luck-bonus: [0.0, 0.15, 0.30]
+  side-effect:
+    enabled: true
+    curse-chance: 25.0
+  lore:
+    - '&7&m---------------------'
+    - '&fEvery &e%stat:wave-interval% waves&f, flips a lucky coin for a random boon:'
+    - '&a • &6$%stat:vault-prize% Cash &7| &6+%stat:shield-prize% Shield &7| &c+%stat:damage-prize-percent%% DMG (1 Wave)'
+    - '&e★ Lv.2/3 Bonus: &fBoosts rare Super upgrade luck during drafts!'
+    - '&c✖ Side Effect: &725% chance to flip Tails (brief Slowness I / -4 Shield).'
+    - '&7&m---------------------'

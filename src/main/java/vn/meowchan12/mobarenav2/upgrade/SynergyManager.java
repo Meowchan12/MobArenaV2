@@ -1,6 +1,5 @@
 package vn.meowchan12.mobarenav2.upgrade;
 
-import net.kyori.adventure.text.Component;
 import org.bukkit.Sound;
 import org.bukkit.entity.Player;
 import vn.meowchan12.mobarenav2.MobArenav2;
@@ -11,8 +10,7 @@ import vn.meowchan12.mobarenav2.utils.ColorUtils;
 import java.util.*;
 
 /**
- * [v8.1.0]: Roguelike Synergy & Fusion System.
- * Detects synergistic upgrade combinations and grants legendary combo effects.
+ * [v8.4.10]: Lightweight Upgrade Synergy detector updated for the 40 Normal + 10 Super + 26 Fusion pool.
  */
 public class SynergyManager {
 
@@ -28,34 +26,34 @@ public class SynergyManager {
 
     private void registerDefaults() {
         synergies.add(new Synergy(
-                "immortal_valhalla",
-                "&#FF5555&l✦ VALHALLA BERSERKER ✦",
-                "Berserker's Pact + Titan Heart: Gain +50% ATK & Resistance III when HP < 30%.",
-                Arrays.asList("berserkers_pact", "titan_heart")
+                "elemental_storm",
+                "&#FFFF55&l✦ ELEMENTAL TEMPEST ✦",
+                "Arc Coil + Rimefrost Seal: Ice and lightning overwhelm clustered waves.",
+                Arrays.asList("arc_coil", "rimefrost_seal")
         ));
         synergies.add(new Synergy(
-                "vampiric_bloodrush",
-                "&#AA0000&l✦ VAMPIRIC BLOODRUSH ✦",
-                "Vampiric Strike + Bloodlust: Lifesteal heals +50% more & grants Speed II on kills.",
-                Arrays.asList("vampiric_strike", "bloodlust")
+                "vampiric_frenzy",
+                "&#AA0000&l✦ CRIMSON FRENZY ✦",
+                "Crimson Leech + Relentless Flurry: Rapid swings maximize lifesteal sustain.",
+                Arrays.asList("crimson_leech", "relentless_flurry")
         ));
         synergies.add(new Synergy(
-                "thorny_fortress",
-                "&#55FF55&l✦ THORNY FORTRESS ✦",
-                "Thorns Aura + Iron Skin: Thorns reflect +50% extra damage and stun attackers.",
-                Arrays.asList("thorns_aura", "iron_skin")
+                "witch_hunter",
+                "&#00CC44&l✦ WITCH SLAYER ✦",
+                "Falconry Mark + Viper's Fang: Priority marks + 65% anti-heal shut down Support Witches.",
+                Arrays.asList("falconry_mark", "vipers_fang")
         ));
         synergies.add(new Synergy(
-                "hellfire_tempest",
-                "&#FFAA00&l✦ HELLFIRE TEMPEST ✦",
-                "Super Nova + Elemental Infusion: Orbital strikes trigger fiery chain explosions.",
-                Arrays.asList("super_nova", "elemental_infusion")
+                "living_fortress",
+                "&#55FF55&l✦ LIVING FORTRESS ✦",
+                "Oakheart Vitality + Dwarven Plate: High Max HP paired with heavy damage mitigation.",
+                Arrays.asList("oakheart_vitality", "dwarven_plate")
         ));
         synergies.add(new Synergy(
-                "midas_harvester",
-                "&#FFD700&l✦ MIDAS HARVESTER ✦",
-                "Soul Harvester + Midas Touch: Each soul harvested yields +$100 bonus cash.",
-                Arrays.asList("soul_harvester", "midas_touch")
+                "team_vanguard",
+                "&#FFD700&l✦ TEAM VANGUARD ✦",
+                "Field Medic's Lantern + Warlord's Banner: Combined healing & offensive rally aura.",
+                Arrays.asList("field_medics_lantern", "warlords_banner")
         ));
     }
 
@@ -71,22 +69,17 @@ public class SynergyManager {
                     break;
                 }
             }
-            if (allPresent) {
-                active.add(syn);
-            }
+            if (allPresent) active.add(syn);
         }
         return active;
     }
 
     public void checkAndNotifyNewSynergies(Player player, ArenaPlayerProfile profile, Arena arena) {
         if (player == null || profile == null) return;
-
-        List<Synergy> current = getActiveSynergies(profile);
-        for (Synergy syn : current) {
+        for (Synergy syn : getActiveSynergies(profile)) {
             String tag = "synergy_notified_" + syn.id();
             if (!player.hasMetadata(tag)) {
                 player.setMetadata(tag, new org.bukkit.metadata.FixedMetadataValue(plugin, true));
-
                 player.playSound(player.getLocation(), Sound.UI_TOAST_CHALLENGE_COMPLETE, 1.0f, 1.5f);
                 player.sendMessage(" ");
                 player.sendMessage(ColorUtils.colorize("&#FFAA00&l⚡ [UPGRADE SYNERGY UNLOCKED] ⚡"));

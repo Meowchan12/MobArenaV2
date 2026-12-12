@@ -42,7 +42,7 @@ public class StatsCommand implements SubCommand {
     @Override
     public boolean execute(CommandSender sender, String[] args, MobArenav2 plugin) {
         if (args.length >= 2 && args[1].equalsIgnoreCase("reset")) {
-            if (!sender.hasPermission("mobarenav2.admin")) {
+            if (!sender.hasPermission("mobarenav2.admin.stats.reset") && !sender.hasPermission("mobarenav2.admin")) {
                 sender.sendMessage("§cYou do not have permission to reset player stats.");
                 return true;
             }
@@ -98,7 +98,7 @@ public class StatsCommand implements SubCommand {
     public List<String> tabComplete(CommandSender sender, String[] args, MobArenav2 plugin) {
         if (args.length == 2) {
             List<String> list = new ArrayList<>(List.of("info"));
-            if (sender.hasPermission("mobarenav2.admin")) {
+            if (sender.hasPermission("mobarenav2.admin.stats.reset") || sender.hasPermission("mobarenav2.admin")) {
                 list.add("reset");
             }
             for (Player p : Bukkit.getOnlinePlayers()) {
@@ -106,7 +106,8 @@ public class StatsCommand implements SubCommand {
             }
             return list.stream().filter(s -> s.toLowerCase().startsWith(args[1].toLowerCase())).toList();
         }
-        if (args.length == 3 && (args[1].equalsIgnoreCase("info") || args[1].equalsIgnoreCase("reset"))) {
+        if (args.length == 3 && (args[1].equalsIgnoreCase("info")
+                || (args[1].equalsIgnoreCase("reset") && (sender.hasPermission("mobarenav2.admin.stats.reset") || sender.hasPermission("mobarenav2.admin"))))) {
             return Bukkit.getOnlinePlayers().stream().map(Player::getName).filter(s -> s.toLowerCase().startsWith(args[2].toLowerCase())).toList();
         }
         return Collections.emptyList();

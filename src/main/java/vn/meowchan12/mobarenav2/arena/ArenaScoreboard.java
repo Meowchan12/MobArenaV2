@@ -73,8 +73,17 @@ public class ArenaScoreboard {
         ArenaPlayerProfile profile = arena.getPlayerProfiles().get(player.getUniqueId());
         if (profile != null) kills = profile.getKills();
 
-        String nextBossStr = getNextBossWave(arena, currentWave);
-        String nextSupplyStr = getNextSupplyWave(arena, currentWave);
+        // [v8.4.6 OPTIMIZATION]: Memoize wave lookahead predictions per arena
+        String nextBossStr;
+        String nextSupplyStr;
+        if (arena.getCachedWaveLookup() == currentWave && arena.getCachedNextBossWave() != null) {
+            nextBossStr = arena.getCachedNextBossWave();
+            nextSupplyStr = arena.getCachedNextSupplyWave();
+        } else {
+            nextBossStr = getNextBossWave(arena, currentWave);
+            nextSupplyStr = getNextSupplyWave(arena, currentWave);
+            arena.setCachedWavePredictions(currentWave, nextBossStr, nextSupplyStr);
+        }
 
         List<String> rawLines = settings.getStringList("scoreboard.lines");
         List<String> formattedLines = new ArrayList<>();
@@ -138,7 +147,7 @@ public class ArenaScoreboard {
                         .replace("%wave%", String.valueOf(currentWave))
                         .replace("%next_wave%", String.valueOf(currentWave + 1))
                         .replace("%mobs%", String.valueOf(arena.getActiveMobs().size()))
-                        .replace("%players%", String.valueOf(arena.getActivePlayers().size()))
+                        .replace("%players%", String.valueOf(arena.getActivePlayerCount()))
                         .replace("%dead%", String.valueOf(arena.getSpectators().size()))
                         .replace("%kills%", String.valueOf(kills))
                         .replace("%next_boss%", nextBossStr)

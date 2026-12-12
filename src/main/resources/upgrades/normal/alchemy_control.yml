@@ -1,0 +1,241 @@
+# ==========================================================
+# NORMAL UPGRADES: ALCHEMY, ELEMENTS & CONTROL (#25 - #32)
+# ==========================================================
+
+cinderblade:
+  enabled: true
+  category: ALCHEMY
+  display-name: '&#FF4400&lCinderblade &8[Lv.%current_level%/%max_level%]'
+  material: FIRE_CHARGE
+  weight: 34
+  role-weights:
+    MELEE: 1.2
+    RANGED: 1.05
+    TANK: 0.95
+    SUPPORT: 1.15
+    HYBRID: 1.2
+  type: CINDERBLADE
+  max-level: 4
+  stats:
+    burn-seconds: [3.0, 4.0, 4.0, 5.0]
+    burn-dps: [2.0, 3.0, 4.0, 5.0]
+    detonate-damage: [3.0, 5.0, 8.0, 11.0]
+    detonate-radius: [0.0, 0.0, 2.5, 3.0]
+    detonate-icd-seconds: [2.0, 2.0, 1.5, 1.5]
+  side-effect:
+    enabled: true
+    melts-freeze: true
+    extra-durability-chance: 15.0
+  lore:
+    - '&7&m---------------------'
+    - '&fIgnites foes (&c%stat:burn-dps% True DMG/s &ffor %stat:burn-seconds%s).'
+    - '&fStriking burning foes detonates &c+%stat:detonate-damage% DMG &7(%stat:detonate-icd-seconds%s CD).'
+    - '&7Next Level: &c%next:burn-dps% Burn/s &7| &c+%next:detonate-damage% Flare'
+    - '&c✖ Side Effect: &7Melts Frost/Freeze on targets & 15% extra weapon wear.'
+    - '&7&m---------------------'
+
+rimefrost_seal:
+  enabled: true
+  category: ALCHEMY
+  display-name: '&#55CCFF&lRimefrost Seal &8[Lv.%current_level%/%max_level%]'
+  material: BLUE_ICE
+  weight: 34
+  role-weights:
+    MELEE: 1.0
+    RANGED: 1.15
+    TANK: 1.2
+    SUPPORT: 1.25
+    HYBRID: 1.15
+  type: RIMEFROST_SEAL
+  max-level: 4
+  stats:
+    slow-percent-per-hit: [15.0, 20.0, 25.0, 30.0]
+    stacks-to-freeze: [5, 4, 4, 3]
+    freeze-seconds: [1.5, 1.8, 2.0, 2.2]
+    shatter-damage: [6.0, 10.0, 14.0, 18.0]
+  side-effect:
+    enabled: true
+    attack-speed-penalty-percent: [5.0, 6.0, 8.0, 10.0]
+    extinguishes-burn: true
+  lore:
+    - '&7&m---------------------'
+    - '&fHits stack Frost. At &b%stat:stacks-to-freeze% stacks&f, Deep Freeze (%stat:freeze-seconds%s) & shatter for &b%stat:shatter-damage% DMG&f.'
+    - '&7Next Level: &b%next:stacks-to-freeze% Stacks &7| &b%next:shatter-damage% Shatter DMG'
+    - '&c✖ Side Effect: &7-%side:attack-speed-penalty-percent%% Attack Speed & extinguishes fire on targets.'
+    - '&7&m---------------------'
+
+arc_coil:
+  enabled: true
+  category: ALCHEMY
+  display-name: '&#FFFF55&lArc Coil &8[Lv.%current_level%/%max_level%]'
+  material: LIGHTNING_ROD
+  weight: 35
+  role-weights:
+    MELEE: 1.15
+    RANGED: 1.2
+    TANK: 0.9
+    SUPPORT: 1.2
+    HYBRID: 1.2
+  type: ARC_COIL
+  max-level: 4
+  stats:
+    proc-chance: [20.0, 25.0, 30.0, 35.0]
+    chain-targets: [2, 3, 4, 5]
+    chain-radius: [4.0, 4.5, 5.0, 5.5]
+    chain-damage-percent: [35.0, 45.0, 55.0, 65.0]
+  side-effect:
+    enabled: true
+    isolated-boss-penalty-percent: [8.0, 10.0, 12.0, 15.0]
+  lore:
+    - '&7&m---------------------'
+    - '&b%stat:proc-chance%% &fchance to arc lightning to &e%stat:chain-targets% &fmobs (%stat:chain-radius%m) for &c%stat:chain-damage-percent%% DMG&f.'
+    - '&7Next Level: &b%next:proc-chance%% Chance &7| &e%next:chain-targets% Targets &7| &c%next:chain-damage-percent%% DMG'
+    - '&c✖ Side Effect: &7Deals &c-%side:isolated-boss-penalty-percent%% DMG &7in isolated 1v1 Boss fights.'
+    - '&7&m---------------------'
+
+vipers_fang:
+  enabled: true
+  category: ALCHEMY
+  display-name: '&#00AA00&lViper''s Fang &8[Lv.%current_level%/%max_level%]'
+  material: SPIDER_EYE
+  weight: 34
+  role-weights:
+    MELEE: 1.1
+    RANGED: 1.25
+    TANK: 0.9
+    SUPPORT: 1.3
+    HYBRID: 1.2
+  type: VIPERS_FANG
+  max-level: 4
+  stats:
+    max-stacks: [3, 4, 5, 5]
+    dps-per-stack: [1.5, 2.0, 2.5, 3.2]
+    duration-seconds: [4.0, 4.0, 5.0, 5.0]
+    anti-heal-percent: [20.0, 35.0, 50.0, 65.0]
+    spread-on-death: [0, 0, 0, 1]
+  side-effect:
+    enabled: true
+    upfront-damage-penalty-percent: 8.0
+  lore:
+    - '&7&m---------------------'
+    - '&fStacks Venom (Max &a%stat:max-stacks%&f, &2%stat:dps-per-stack% DMG/s&f each) & cuts enemy healing by &e%stat:anti-heal-percent%%&f!'
+    - '&e★ Lv.4 Bonus: &fVenom spreads to an adjacent enemy on death.'
+    - '&7Next Level: &a%next:max-stacks% Stacks &7| &e-%next:anti-heal-percent%% Enemy Healing'
+    - '&c✖ Side Effect: &7Direct hit burst damage is reduced by &c-%side:upfront-damage-penalty-percent%%&7.'
+    - '&7&m---------------------'
+
+gravity_well:
+  enabled: true
+  category: ALCHEMY
+  display-name: '&#5500AA&lGravity Well &8[Lv.%current_level%/%max_level%]'
+  material: CRYING_OBSIDIAN
+  weight: 30
+  role-weights:
+    MELEE: 1.2
+    RANGED: 1.05
+    TANK: 1.15
+    SUPPORT: 1.25
+    HYBRID: 1.15
+  type: GRAVITY_WELL
+  max-level: 3
+  stats:
+    cooldown-seconds: [11.0, 9.0, 7.0]
+    radius: [4.5, 5.0, 5.5]
+    pull-seconds: [1.0, 1.2, 1.5]
+    collapse-damage: [0.0, 0.0, 12.0]
+  side-effect:
+    enabled: true
+    self-pull-radius: 2.5
+  lore:
+    - '&7&m---------------------'
+    - '&fAttacks trigger a vortex pulling mobs within &e%stat:radius%m &ffor &b%stat:pull-seconds%s&f. &8(%stat:cooldown-seconds%s CD)'
+    - '&e★ Lv.3 Bonus: &fCollapses for &c12 AoE DMG &f& Slowness II (2s).'
+    - '&7Next Level: &e%next:cooldown-seconds%s CD &7| &e%next:radius%m Radius'
+    - '&c✖ Side Effect: &7Standing within 2.5m of the center slightly pulls/slows you (1s).'
+    - '&7&m---------------------'
+
+hexbreaker_sigil:
+  enabled: true
+  category: ALCHEMY
+  display-name: '&#CC66FF&lHexbreaker Sigil &8[Lv.%current_level%/%max_level%]'
+  material: AMETHYST_SHARD
+  weight: 28
+  role-weights:
+    MELEE: 1.05
+    RANGED: 1.05
+    TANK: 1.25
+    SUPPORT: 1.3
+    HYBRID: 1.1
+  type: HEXBREAKER_SIGIL
+  max-level: 3
+  stats:
+    debuff-reduction-percent: [25.0, 40.0, 60.0]
+    cleanse-interval-seconds: [16.0, 12.0, 9.0]
+    cleanse-all-at-level: 3
+    immunity-seconds: [0.0, 0.0, 2.0]
+  lore:
+    - '&7&m---------------------'
+    - '&fReduces negative debuff durations by &d-%stat:debuff-reduction-percent%%&f.'
+    - '&fAutomatically cleanses debuffs every &e%stat:cleanse-interval-seconds%s&f.'
+    - '&e★ Lv.3 Bonus: &fPurges ALL debuffs + grants 2s immunity.'
+    - '&a✔ Pure Utility: &7No side effect penalty.'
+    - '&7&m---------------------'
+
+soul_link:
+  enabled: true
+  category: ALCHEMY
+  display-name: '&#00AAAA&lSoul Link &8[Lv.%current_level%/%max_level%]'
+  material: CHAIN
+  weight: 30
+  role-weights:
+    MELEE: 1.15
+    RANGED: 1.1
+    TANK: 1.0
+    SUPPORT: 1.25
+    HYBRID: 1.15
+  type: SOUL_LINK
+  max-level: 3
+  stats:
+    proc-chance: [20.0, 28.0, 35.0]
+    link-count: [1, 2, 2]
+    link-radius: [5.0, 5.5, 6.0]
+    share-percent: [20.0, 28.0, 35.0]
+    death-burst-damage: [0.0, 0.0, 10.0]
+  side-effect:
+    enabled: true
+    linked-mob-damage-boost-percent: 5.0
+  lore:
+    - '&7&m---------------------'
+    - '&b%stat:proc-chance%% &fchance to chain target to &e%stat:link-count% &fnearby mobs, sharing &e%stat:share-percent%% DMG&f (5s).'
+    - '&e★ Lv.3 Bonus: &fChain death shocks linked survivors for &d10 True DMG&f.'
+    - '&7Next Level: &b%next:proc-chance%% Chance &7| &e%next:share-percent%% Shared'
+    - '&c✖ Side Effect: &7Chained enemies deal &c+%side:linked-mob-damage-boost-percent%% DMG &7when hitting you.'
+    - '&7&m---------------------'
+
+shockwave_totem:
+  enabled: true
+  category: ALCHEMY
+  display-name: '&#CCAA77&lShockwave Totem &8[Lv.%current_level%/%max_level%]'
+  material: PISTON
+  weight: 30
+  role-weights:
+    MELEE: 0.9
+    RANGED: 1.35
+    TANK: 1.0
+    SUPPORT: 1.3
+    HYBRID: 1.1
+  type: SHOCKWAVE_TOTEM
+  max-level: 3
+  stats:
+    cooldown-seconds: [10.0, 8.5, 7.0]
+    radius: [3.5, 4.0, 4.5]
+    wave-damage: [0.0, 8.0, 12.0]
+    weakness-amplifier: [0, 0, 1]
+    weakness-seconds: [2.0, 2.5, 3.0]
+  lore:
+    - '&7&m---------------------'
+    - '&fEvery &e%stat:cooldown-seconds%s&f, attacks emit a shockwave (&e%stat:radius%m&f) pushing away swarming mobs.'
+    - '&fDeals &c%stat:wave-damage% DMG &f& inflicts Weakness (&e%stat:weakness-seconds%s&f).'
+    - '&7Next Level: &e%next:cooldown-seconds%s CD &7| &c%next:wave-damage% DMG'
+    - '&a✔ Pure Utility: &7No side effect penalty.'
+    - '&7&m---------------------'

@@ -1,0 +1,239 @@
+# ==========================================================
+# NORMAL UPGRADES: MARKSMAN & TACTICAL RANGE (#9 - #16)
+# ==========================================================
+
+windforce_bowstring:
+  enabled: true
+  category: MARKSMAN
+  display-name: '&#00FFAA&lWindforce Bowstring &8[Lv.%current_level%/%max_level%]'
+  material: BOW
+  weight: 35
+  role-weights:
+    MELEE: 0.2
+    RANGED: 1.8
+    TANK: 0.2
+    SUPPORT: 0.65
+    HYBRID: 1.1
+  type: WINDFORCE_BOWSTRING
+  max-level: 4
+  stats:
+    velocity-bonus-percent: [15.0, 25.0, 35.0, 45.0]
+    projectile-damage-percent: [8.0, 14.0, 20.0, 26.0]
+    long-range-distance: 15.0
+    long-range-bonus-percent: [0.0, 0.0, 0.0, 10.0]
+  side-effect:
+    enabled: true
+    melee-damage-penalty-percent: [8.0, 10.0, 12.0, 15.0]
+  lore:
+    - '&7&m---------------------'
+    - '&fIncreases arrow/trident speed by &b+%stat:velocity-bonus-percent%% &f& damage by &c+%stat:projectile-damage-percent%%&f.'
+    - '&e★ Lv.4 Bonus: &fShots beyond 15m deal an extra &c+10% DMG&f.'
+    - '&7Next Level: &b+%next:velocity-bonus-percent%% Speed &7| &c+%next:projectile-damage-percent%% Proj DMG'
+    - '&c✖ Side Effect: &7Melee strikes deal &c-%side:melee-damage-penalty-percent%% DMG&7.'
+    - '&7&m---------------------'
+
+splinter_bolt:
+  enabled: true
+  category: MARKSMAN
+  display-name: '&#FFAA55&lSplinter Bolt &8[Lv.%current_level%/%max_level%]'
+  material: CROSSBOW
+  weight: 32
+  role-weights:
+    MELEE: 0.2
+    RANGED: 1.75
+    TANK: 0.2
+    SUPPORT: 0.65
+    HYBRID: 1.1
+  type: SPLINTER_BOLT
+  max-level: 3
+  stats:
+    proc-chance: [35.0, 55.0, 75.0]
+    shrapnel-damage-percent: [30.0, 40.0, 50.0]
+    max-targets: [2, 2, 3]
+    radius: 3.5
+  side-effect:
+    enabled: true
+    primary-reduction-percent: [12.0, 10.0, 8.0]
+  lore:
+    - '&7&m---------------------'
+    - '&b%stat:proc-chance%% &fchance for projectiles to splinter &c%stat:shrapnel-damage-percent%% DMG &fto &e%stat:max-targets% &fmobs (3.5m).'
+    - '&7Next Level: &b%next:proc-chance%% Chance &7| &c%next:shrapnel-damage-percent%% DMG'
+    - '&c✖ Side Effect: &7Splintered shots deal &c-%side:primary-reduction-percent%% DMG &7to primary target.'
+    - '&7&m---------------------'
+
+bodkin_piercer:
+  enabled: true
+  category: MARKSMAN
+  display-name: '&#AAAAAA&lBodkin Piercer &8[Lv.%current_level%/%max_level%]'
+  material: ARROW
+  weight: 32
+  role-weights:
+    MELEE: 0.2
+    RANGED: 1.75
+    TANK: 0.2
+    SUPPORT: 0.65
+    HYBRID: 1.1
+  type: BODKIN_PIERCER
+  max-level: 4
+  stats:
+    pierce-count: [1, 1, 2, 2]
+    pierce-damage-percent: [55.0, 70.0, 75.0, 85.0]
+    armor-ignore-percent: [15.0, 25.0, 35.0, 45.0]
+    slow-seconds: [0.0, 0.0, 0.0, 1.5]
+  side-effect:
+    enabled: true
+    velocity-penalty-percent: [10.0, 12.0, 14.0, 15.0]
+  lore:
+    - '&7&m---------------------'
+    - '&fProjectiles pierce &e%stat:pierce-count% &fmob(s) (&c%stat:pierce-damage-percent%% DMG&f) & ignore &d%stat:armor-ignore-percent%% Armor&f.'
+    - '&e★ Lv.4 Bonus: &fPierced enemies suffer &bSlowness I (1.5s)&f.'
+    - '&7Next Level: &c%next:pierce-damage-percent%% Pierce &7| &d%next:armor-ignore-percent%% Armor Pen'
+    - '&c✖ Side Effect: &7Heavy arrowheads reduce projectile speed by &c-%side:velocity-penalty-percent%%&7.'
+    - '&7&m---------------------'
+
+quicksilver_quiver:
+  enabled: true
+  category: MARKSMAN
+  display-name: '&#55FFFF&lQuicksilver Quiver &8[Lv.%current_level%/%max_level%]'
+  material: TIPPED_ARROW
+  weight: 32
+  role-weights:
+    MELEE: 0.2
+    RANGED: 1.7
+    TANK: 0.2
+    SUPPORT: 0.65
+    HYBRID: 1.1
+  type: QUICKSILVER_QUIVER
+  max-level: 3
+  stats:
+    refund-chance: [20.0, 35.0, 50.0]
+    speed-amplifier: [0, 0, 1]
+    speed-seconds: [1.5, 2.0, 2.0]
+  side-effect:
+    enabled: true
+    max-hp-penalty: [2.0, 3.0, 4.0]
+  lore:
+    - '&7&m---------------------'
+    - '&b%stat:refund-chance%% &fchance to refund an arrow on hit & gain &bSpeed &f(&e%stat:speed-seconds%s&f).'
+    - '&7Next Level: &b%next:refund-chance%% Arrow Refund'
+    - '&c✖ Side Effect: &7Light armor loadout reduces Max HP by &c-%side:max-hp-penalty% HP&7.'
+    - '&7&m---------------------'
+
+falconry_mark:
+  enabled: true
+  category: MARKSMAN
+  display-name: '&#FFCC00&lFalconry Mark &8[Lv.%current_level%/%max_level%]'
+  material: SPYGLASS
+  weight: 35
+  role-weights:
+    MELEE: 1.0
+    RANGED: 1.35
+    TANK: 0.8
+    SUPPORT: 1.1
+    HYBRID: 1.2
+  type: FALCONRY_MARK
+  max-level: 4
+  stats:
+    marked-bonus-percent: [12.0, 18.0, 24.0, 30.0]
+    mark-duration-seconds: 6.0
+    cooldown-seconds: 6.0
+    transfer-radius: [0.0, 0.0, 0.0, 8.0]
+  side-effect:
+    enabled: true
+    unmarked-penalty-percent: 8.0
+  lore:
+    - '&7&m---------------------'
+    - '&fMarks a target every 6s (&eGlowing&f). Hits deal &c+%stat:marked-bonus-percent%% DMG &fto Marked prey.'
+    - '&e★ Lv.4 Bonus: &fMark jumps to nearest foe (8m) when prey dies!'
+    - '&7Next Level: &c+%next:marked-bonus-percent%% Marked DMG'
+    - '&c✖ Side Effect: &7While a Mark is active, unmarked mobs take &c-%side:unmarked-penalty-percent%% DMG&7.'
+    - '&7&m---------------------'
+
+pinning_shot:
+  enabled: true
+  category: MARKSMAN
+  display-name: '&#99FF99&lPinning Shot &8[Lv.%current_level%/%max_level%]'
+  material: COBWEB
+  weight: 32
+  role-weights:
+    MELEE: 0.75
+    RANGED: 1.4
+    TANK: 0.8
+    SUPPORT: 1.2
+    HYBRID: 1.15
+  type: PINNING_SHOT
+  max-level: 3
+  stats:
+    proc-chance: [25.0, 40.0, 55.0]
+    root-seconds: [1.2, 1.6, 2.0]
+    per-mob-cooldown-seconds: [4.0, 3.5, 3.0]
+  lore:
+    - '&7&m---------------------'
+    - '&b%stat:proc-chance%% &fchance on ranged/backstep strikes to pin foes (&bSlowness IV &efor %stat:root-seconds%s&f).'
+    - '&e★ Lv.3 Bonus: &fGrounds jumping or airborne monsters.'
+    - '&7Next Level: &b%next:proc-chance%% Chance &7(%next:root-seconds%s Pin)'
+    - '&a✔ Pure Utility: &7No side effect penalty.'
+    - '&7&m---------------------'
+
+shatterflask:
+  enabled: true
+  category: MARKSMAN
+  display-name: '&#55FF55&lShatterflask &8[Lv.%current_level%/%max_level%]'
+  material: SPLASH_POTION
+  weight: 32
+  role-weights:
+    MELEE: 1.05
+    RANGED: 1.15
+    TANK: 0.9
+    SUPPORT: 1.4
+    HYBRID: 1.15
+  type: SHATTERFLASK
+  max-level: 3
+  stats:
+    hits-required: [6, 5, 4]
+    aoe-true-damage: [6.0, 9.0, 12.0]
+    vulnerability-percent: [8.0, 12.0, 16.0]
+    vulnerability-seconds: [4.0, 4.0, 5.0]
+    radius: 3.0
+  side-effect:
+    enabled: true
+    splash-self-distance: 2.0
+    self-damage: 1.5
+  lore:
+    - '&7&m---------------------'
+    - '&fEvery &e%stat:hits-required% hits&f, shatters an acid flask (3m) for &d%stat:aoe-true-damage% True DMG&f.'
+    - '&fApplies &aBrittle Armor &7(&c+%stat:vulnerability-percent%% DMG taken &7for %stat:vulnerability-seconds%s).'
+    - '&7Next Level: &e%next:hits-required% Hits &7| &d%next:aoe-true-damage% True DMG'
+    - '&c✖ Side Effect: &7Standing within 2m of impact splashes &c%side:self-damage% HP &7onto you.'
+    - '&7&m---------------------'
+
+ricochet_coin:
+  enabled: true
+  category: MARKSMAN
+  display-name: '&#FFD700&lRicochet Coin &8[Lv.%current_level%/%max_level%]'
+  material: GOLD_NUGGET
+  weight: 30
+  role-weights:
+    MELEE: 0.9
+    RANGED: 1.35
+    TANK: 0.75
+    SUPPORT: 1.1
+    HYBRID: 1.2
+  type: RICOCHET_COIN
+  max-level: 3
+  stats:
+    cooldown-seconds: [8.0, 6.5, 5.0]
+    bounces: [1, 2, 2]
+    bounce-damage: [10.0, 14.0, 18.0]
+    vault-bonus: [50.0, 100.0, 150.0]
+    radius: 6.0
+  side-effect:
+    enabled: true
+    primary-hit-multiplier: 0.75
+  lore:
+    - '&7&m---------------------'
+    - '&fEvery &e%stat:cooldown-seconds%s&f, hits ricochet &e%stat:bounces%x &7(6m) for &c%stat:bounce-damage% DMG &f+ &6$%stat:vault-bonus%&f.'
+    - '&e★ Priority: &fPrefers Support Witches and low-HP targets!'
+    - '&7Next Level: &e%next:cooldown-seconds%s CD &7| &c%next:bounce-damage% DMG &7| &6$%next:vault-bonus%'
+    - '&c✖ Side Effect: &7The triggering hit deals 75% base damage on the coin shot.'
+    - '&7&m---------------------'

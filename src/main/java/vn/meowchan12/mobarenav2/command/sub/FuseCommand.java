@@ -26,7 +26,7 @@ public class FuseCommand implements SubCommand {
 
     @Override
     public String getPermission() {
-        return "mobarenav2.player.join";
+        return "mobarenav2.player.fuse";
     }
 
     @Override

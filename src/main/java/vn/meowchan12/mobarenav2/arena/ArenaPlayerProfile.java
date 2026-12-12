@@ -80,6 +80,10 @@ public class ArenaPlayerProfile {
         return activeUpgrades;
     }
 
+    public Map<String, Integer> getActiveUpgrades() {
+        return activeUpgrades;
+    }
+
     public int getUpgradeLevel(String upgradeId) {
         return activeUpgrades.getOrDefault(upgradeId, 0);
     }
@@ -257,9 +261,16 @@ public class ArenaPlayerProfile {
             if (rew.toLowerCase().startsWith("vault:")) {
                 try {
                     double baseAmount = Double.parseDouble(rew.split(":")[1]);
-                    // [v7.3 REWORK]: Midas Touch Multiplier (+30% -> +120%)
-                    int midasLvl = getUpgradeLevel("midas_touch");
-                    double multiplier = vn.meowchan12.mobarenav2.upgrade.handler.MidasTouchUpgrade.getMultiplier(midasLvl);
+                    double multiplier = 1.0;
+                    MobArenav2 plugin = MobArenav2.getInstance();
+                    Player p = Bukkit.getPlayer(playerUUID);
+                    if (plugin != null && p != null && plugin.getUpgradeRegistry() != null) {
+                        Arena arena = plugin.getArenaManager().getArenaByPlayer(p);
+                        if (arena != null) {
+                            double bonusPct = plugin.getUpgradeRegistry().getTotalVaultMultiplierPercent(p, arena);
+                            multiplier += Math.max(0.0, bonusPct / 100.0);
+                        }
+                    }
                     accumulatedVaultMoney += baseAmount * multiplier;
                 } catch (NumberFormatException ignored) {}
             } else if (rew.toLowerCase().startsWith("cmd(")) {

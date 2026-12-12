@@ -1,0 +1,86 @@
+# ==========================================================
+# MOB ARENA V2 - OVERCAP (MAXED OUT) REWARD CARDS
+# Offered when all upgrade slots are full or all upgrades are maxed.
+# ==========================================================
+
+cards:
+  MAXED_OUT_HEAL:
+    enabled: true
+    display-name: '&#55FF55&l✦ EMERGENCY RECOVERY ✦'
+    material: GOLDEN_APPLE
+    action: HEAL
+    absorption-amplifier: 3
+    resistance-amplifier: 1
+    duration-ticks: 200
+    lore:
+      - '&7&m---------------------'
+      - '&fAll upgrade slots are filled!'
+      - '&aRestores &c100% Health&a immediately.'
+      - '&fGrants &6Absorption IV &fand &bResistance II &ffor 10s.'
+      - '&7&m---------------------'
+      - '&a➡ Click to claim instant recovery!'
+
+  MAXED_OUT_FULL_REPAIR:
+    enabled: true
+    display-name: '&#FFAA00&l✦ ARMORY RESTORATION ✦'
+    material: ANVIL
+    action: FULL_REPAIR
+    lore:
+      - '&7&m---------------------'
+      - '&fRepair every damaged weapon and armor piece.'
+      - '&aRestores &e100% Durability &fon all equipped & inventory gear.'
+      - '&7&m---------------------'
+      - '&6➡ Click to fully repair your gear!'
+
+  MAXED_OUT_OVERPOWER:
+    enabled: true
+    display-name: '&#FF5555&l✦ OVERPOWER MASTERY (+4% DMG) ✦'
+    material: NETHERITE_SWORD
+    action: OVERPOWER
+    damage-bonus-percent: 4.0
+    lore:
+      - '&7&m---------------------'
+      - '&fPush past normal limits with steady power.'
+      - '&fPermanently adds &c+4% Total Damage &ffor this match.'
+      - '&7&m---------------------'
+      - '&c➡ Click to claim +4% Damage!'
+
+  MAXED_OUT_TRUE_STRIKE:
+    enabled: true
+    display-name: '&#CC00FF&l✦ TRUE STRIKE ESSENCE (+2 TRUE DMG) ✦'
+    material: AMETHYST_SHARD
+    action: TRUE_STRIKE
+    flat-true-damage: 2.0
+    lore:
+      - '&7&m---------------------'
+      - '&dImbues attacks with armor-piercing precision.'
+      - '&fPermanently adds &d+2.0 Flat True Damage &fon all hits.'
+      - '&7&m---------------------'
+      - '&d➡ Click to claim +2.0 True Damage!'
+
+  MAXED_OUT_AGILITY:
+    enabled: true
+    display-name: '&#00FFFF&l✦ WINDWALKER AGILITY (+3% SPEED) ✦'
+    material: FEATHER
+    action: AGILITY
+    speed-attribute-bonus: 0.004
+    display-percent: 3.0
+    lore:
+      - '&7&m---------------------'
+      - '&bLighter footsteps to kite and reposition.'
+      - '&fPermanently adds &b+3% Movement Speed &ffor this match.'
+      - '&7&m---------------------'
+      - '&b➡ Click to claim +3% Speed!'
+
+  MAXED_OUT_BOUNTY:
+    enabled: true
+    display-name: '&#FFD700&l✦ ARENA BOUNTY ($50,000) ✦'
+    material: GOLD_BLOCK
+    action: BOUNTY
+    money: 50000.0
+    lore:
+      - '&7&m---------------------'
+      - '&eInstant economy payout for veteran fighters.'
+      - '&fDeposits &6$50,000 Vault Money &finto your account.'
+      - '&7&m---------------------'
+      - '&e➡ Click to claim $50,000!'

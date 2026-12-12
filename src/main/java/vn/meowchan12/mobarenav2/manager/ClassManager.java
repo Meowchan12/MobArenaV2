@@ -15,6 +15,7 @@ import vn.meowchan12.mobarenav2.MobArenav2;
 import vn.meowchan12.mobarenav2.arena.Arena;
 import vn.meowchan12.mobarenav2.arena.ArenaPlayerProfile;
 import vn.meowchan12.mobarenav2.exceptions.InvalidConfigurationException;
+import vn.meowchan12.mobarenav2.upgrade.model.ClassRole;
 import vn.meowchan12.mobarenav2.utils.ItemParser;
 
 import java.util.ArrayList;
@@ -62,7 +63,7 @@ public class ClassManager {
             } catch (InvalidConfigurationException e) {
                 plugin.getLogger().severe("========================================");
                 plugin.getLogger().severe("[MobArenav2] ⛔ CLASS CONFIGURATION ERROR ⛔");
-                plugin.getLogger().severe("[MobArenav2] File: " + e.getFileName() + " | Class: " + e.getSection());
+                plugin.getLogger().severe("[MobArenav2] File: " + e.getFormattedLocation() + " | Class: [" + e.getSection() + "]");
                 plugin.getLogger().severe("[MobArenav2] Error: " + e.getMessage());
                 plugin.getLogger().severe("[MobArenav2] Action: Class '" + className + "' has been disabled to prevent crashes.");
                 plugin.getLogger().severe("========================================");
@@ -71,13 +72,16 @@ public class ClassManager {
     }
 
     private void validateClassConfig(ConfigurationSection section, String className) throws InvalidConfigurationException {
+        java.io.File cFile = new java.io.File(plugin.getDataFolder(), "classes.yml");
         if (section.contains(className + ".limit") && !section.isInt(className + ".limit")) {
-            throw new InvalidConfigurationException("The 'limit' value must be an integer (number).", "classes.yml", className);
+            int line = InvalidConfigurationException.findLineNumber(cFile, className, "limit");
+            throw new InvalidConfigurationException("The 'limit' value must be an integer (number).", "classes.yml", className, line);
         }
 
         String itemsStr = section.getString(className + ".items");
         if (itemsStr == null || itemsStr.isEmpty()) {
-            throw new InvalidConfigurationException("Missing mandatory 'items' list for this class.", "classes.yml", className);
+            int line = InvalidConfigurationException.findLineNumber(cFile, className, "items");
+            throw new InvalidConfigurationException("Missing mandatory 'items' list for this class.", "classes.yml", className, line);
         }
 
         String[] items = itemsStr.split(",");
@@ -88,7 +92,8 @@ public class ClassManager {
 
             String rawMat = trimmedItem.split(" ")[0].split(":")[0].toUpperCase().replace("OFF_HAND", "");
             if (Material.matchMaterial(rawMat) == null) {
-                throw new InvalidConfigurationException("Invalid item material '" + rawMat + "' found in the items list. Please check your spelling.", "classes.yml", className);
+                int line = InvalidConfigurationException.findLineNumber(cFile, className, rawMat);
+                throw new InvalidConfigurationException("Invalid item material '" + rawMat + "' found in the items list. Please check your spelling.", "classes.yml", className, line);
             }
         }
 
@@ -102,11 +107,49 @@ public class ClassManager {
 
                     String rawArm = trimmedArm.split(" ")[0].split(":")[0].toUpperCase();
                     if (Material.matchMaterial(rawArm) == null) {
-                        throw new InvalidConfigurationException("Invalid armor material '" + rawArm + "' found in the armor list.", "classes.yml", className);
+                        int line = InvalidConfigurationException.findLineNumber(cFile, className, rawArm);
+                        throw new InvalidConfigurationException("Invalid armor material '" + rawArm + "' found in the armor list.", "classes.yml", className, line);
                     }
                 }
             }
         }
+    }
+
+    public ClassRole getClassRole(String className) {
+        if (className == null || className.isBlank()) return ClassRole.HYBRID;
+        ConfigurationSection classesSec = plugin.getConfigManager().getClasses().getConfigurationSection("classes");
+        if (classesSec == null) return ClassRole.HYBRID;
+
+        ConfigurationSection section = null;
+        for (String key : classesSec.getKeys(false)) {
+            if (key.equalsIgnoreCase(className)) {
+                section = classesSec.getConfigurationSection(key);
+                break;
+            }
+        }
+        if (section == null) return ClassRole.HYBRID;
+
+        if (section.contains("role")) {
+            return ClassRole.fromString(section.getString("role"));
+        }
+
+        // Smart fallback detection from starter items
+        String items = section.getString("items", "").toLowerCase();
+        boolean hasRanged = items.contains("bow") || items.contains("crossbow") || items.contains("trident");
+        boolean hasShield = items.contains("shield");
+        boolean hasPotion = items.contains("splash_potion") || items.contains("lingering_potion");
+
+        if (hasRanged && (items.contains("sword") || items.contains("axe"))) {
+            // Check if melee is only a minor backup or true hybrid
+            if (items.contains("wooden_sword") || items.startsWith("bow") || items.startsWith("crossbow")) {
+                return ClassRole.RANGED;
+            }
+            return ClassRole.HYBRID;
+        }
+        if (hasRanged) return ClassRole.RANGED;
+        if (hasShield) return ClassRole.TANK;
+        if (hasPotion) return ClassRole.SUPPORT;
+        return ClassRole.MELEE;
     }
 
     public Set<String> getAvailableClasses() {

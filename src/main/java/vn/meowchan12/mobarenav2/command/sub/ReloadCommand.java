@@ -16,7 +16,7 @@ public class ReloadCommand implements SubCommand {
 
     @Override
     public String getPermission() {
-        return "mobarenav2.admin";
+        return "mobarenav2.admin.reload";
     }
 
     @Override
@@ -36,7 +36,7 @@ public class ReloadCommand implements SubCommand {
 
     @Override
     public boolean execute(CommandSender sender, String[] args, MobArenav2 plugin) {
-        if (!sender.hasPermission(getPermission())) {
+        if (!hasPermission(sender, args[0])) {
             sender.sendMessage("§cYou do not have permission to use admin commands.");
             return true;
         }

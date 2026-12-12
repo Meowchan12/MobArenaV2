@@ -18,7 +18,9 @@ import java.util.List;
 public class ClassGUI {
 
     public static void open(Player player, MobArenav2 plugin) {
-        Inventory gui = Bukkit.createInventory(null, 27, Component.text("§8Select your Class"));
+        ArenaGuiHolder holder = new ArenaGuiHolder(ArenaGuiHolder.GuiType.SELECT_CLASS);
+        Inventory gui = Bukkit.createInventory(holder, 27, Component.text("§8Select your Class"));
+        holder.setInventory(gui);
         Arena arena = plugin.getArenaManager().getArenaByPlayer(player);
         ClassManager classManager = plugin.getClassManager();
 

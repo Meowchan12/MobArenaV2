@@ -1,0 +1,585 @@
+# ==========================================================
+# FUSION UPGRADES (#1 - #20): NORMAL (MAX) + NORMAL (MAX)
+# Combines 2 max-level Normal upgrades, purifies side effects,
+# and frees +1 Upgrade Slot via Slot Compression!
+# ==========================================================
+
+fusion_longinus_halberd:
+  enabled: true
+  tier: FUSION
+  category: VANGUARD
+  display-name: '&#00FFAA&l✦ [FUSION] Longinus Halberd ✦'
+  material: TRIDENT
+  weight: 0
+  type: FUSION_LONGINUS_HALBERD
+  max-level: 1
+  fusion:
+    components: [longarm_halberd, keen_edge]
+    require-max-level: true
+    free-slots: 1
+  stats:
+    bonus-reach: 1.25
+    damage-percent: 36.0
+    first-strike-hp-threshold: 85.0
+    first-strike-bonus: 25.0
+    sweep-min-distance: 3.0
+    sweep-percent: 50.0
+    sweep-radius: 3.5
+  lore:
+    - '&7&m---------------------'
+    - '&6&lFUSION CARD &7(Max Longarm Halberd + Max Keen Edge)'
+    - '&a✔ Purifies both side effects & frees +1 Upgrade Slot!'
+    - '&f+1.25m Melee Reach & &c+36% Physical Damage&f.'
+    - '&fFirst Strike (>85% HP): &c+25% DMG&f.'
+    - '&b★ Spear Sweep: &fHits >3.0m cleave 50% DMG in 3.5m.'
+    - '&7&m---------------------'
+
+fusion_merciless_edge:
+  enabled: true
+  tier: FUSION
+  category: VANGUARD
+  display-name: '&#FF3333&l✦ [FUSION] Merciless Edge ✦'
+  material: GOLDEN_SWORD
+  weight: 0
+  type: FUSION_MERCILESS_EDGE
+  max-level: 1
+  fusion:
+    components: [heartseeker, executioners_toll]
+    require-max-level: true
+    free-slots: 1
+  stats:
+    crit-chance: 36.0
+    crit-multiplier: 2.0
+    low-hp-crit-multiplier: 2.35
+    low-hp-threshold: 45.0
+    low-hp-bonus-percent: 40.0
+    kill-speed-percent: 20.0
+    kill-speed-seconds: 2.5
+  lore:
+    - '&7&m---------------------'
+    - '&6&lFUSION CARD &7(Max Heartseeker + Max Executioner''s Toll)'
+    - '&a✔ Purifies both side effects & frees +1 Upgrade Slot!'
+    - '&f36% Crit Chance (&e2.0x DMG&f) & +40% DMG below 45% HP.'
+    - '&b★ Coup de Grace: &fCrits vs <45% HP deal &c2.35x DMG &f+ Kill Speed!'
+    - '&7&m---------------------'
+
+fusion_tempest_waltz:
+  enabled: true
+  tier: FUSION
+  category: VANGUARD
+  display-name: '&#55FFFF&l✦ [FUSION] Tempest Waltz ✦'
+  material: FEATHER
+  weight: 0
+  type: FUSION_TEMPEST_WALTZ
+  max-level: 1
+  fusion:
+    components: [relentless_flurry, gale_stride]
+    require-max-level: true
+    free-slots: 1
+  stats:
+    base-attack-speed: 32.0
+    move-speed-percent: 28.0
+    stack-attack-speed: 4.0
+    stack-dodge-percent: 2.5
+    max-stacks: 6
+    stack-duration-seconds: 3.5
+  lore:
+    - '&7&m---------------------'
+    - '&6&lFUSION CARD &7(Max Relentless Flurry + Max Gale Stride)'
+    - '&a✔ Purifies both side effects & frees +1 Upgrade Slot!'
+    - '&f+32% Attack Speed, +28% Move Speed & 100% Fall Immunity.'
+    - '&b★ Tempo Dodge: &f6 hit stacks grant +24% more AtkSpd & &b15% Dodge&f!'
+    - '&7&m---------------------'
+
+fusion_corrosion_maul:
+  enabled: true
+  tier: FUSION
+  category: VANGUARD
+  display-name: '&#55FF55&l✦ [FUSION] Corrosion Maul ✦'
+  material: ANVIL
+  weight: 0
+  type: FUSION_CORROSION_MAUL
+  max-level: 1
+  fusion:
+    components: [sunder_armor, shatterflask]
+    require-max-level: true
+    free-slots: 1
+  stats:
+    shred-per-stack-percent: 15.0
+    max-stacks: 4
+    true-damage: 6.0
+    hits-required: 4
+    aoe-true-damage: 18.0
+    vulnerability-percent: 18.0
+    vulnerability-seconds: 5.0
+    radius: 4.0
+  lore:
+    - '&7&m---------------------'
+    - '&6&lFUSION CARD &7(Max Sunder Armor + Max Shatterflask)'
+    - '&a✔ Purifies all penalties & frees +1 Upgrade Slot!'
+    - '&fShreds up to 60% Armor + &d6.0 True DMG &fper strike.'
+    - '&b★ Acid Burst: &fEvery 4th hit blasts 4m for 18 True DMG & +18% Team Vuln!'
+    - '&7&m---------------------'
+
+fusion_earthshaker_tremor:
+  enabled: true
+  tier: FUSION
+  category: VANGUARD
+  display-name: '&#FF8800&l✦ [FUSION] Earthshaker Tremor ✦'
+  material: MACE
+  weight: 0
+  type: FUSION_EARTHSHAKER_TREMOR
+  max-level: 1
+  fusion:
+    components: [crater_slam, shockwave_totem]
+    require-max-level: true
+    free-slots: 1
+  stats:
+    slam-radius: 4.5
+    slam-damage-percent: 85.0
+    slam-cooldown-seconds: 3.5
+    pulse-cooldown-seconds: 7.0
+    pulse-damage: 15.0
+    pulse-radius: 4.0
+  lore:
+    - '&7&m---------------------'
+    - '&6&lFUSION CARD &7(Max Crater Slam + Max Shockwave Totem)'
+    - '&a✔ Purifies self-recoil & frees +1 Upgrade Slot!'
+    - '&fPlunge hits slam 4.5m for 85% DMG + Slow II & Weakness II.'
+    - '&b★ Tectonic Pulse: &fPeriodic 7s ground wave repels swarms (15 DMG).'
+    - '&7&m---------------------'
+
+fusion_royal_guard:
+  enabled: true
+  tier: FUSION
+  category: BULWARK
+  display-name: '&#5599FF&l✦ [FUSION] Royal Guard ✦'
+  material: SHIELD
+  weight: 0
+  type: FUSION_ROYAL_GUARD
+  max-level: 1
+  fusion:
+    components: [duelists_riposte, bastion_stance]
+    require-max-level: true
+    free-slots: 1
+  stats:
+    stance-reduction-percent: 28.0
+    regen-per-2s: 1.5
+    debuff-reduction-percent: 50.0
+    crushing-blow-extra-mitigation: 25.0
+    stance-move-penalty-percent: 10.0
+    riposte-bonus-percent: 90.0
+    riposte-heal: 4.0
+    stun-seconds: 1.5
+    riposte-cooldown-seconds: 4.0
+  lore:
+    - '&7&m---------------------'
+    - '&6&lFUSION CARD &7(Max Duelist''s Riposte + Max Bastion Stance)'
+    - '&a✔ Cuts stance slow to -10% & frees +1 Upgrade Slot!'
+    - '&fWhile Blocking/Sneaking: -28% DMG Taken, +1.5 HP/2s & -25% Crushing Blow.'
+    - '&b★ Counter Slash: &fPost-block/dodge hit deals +90% DMG, heals 4 HP & Stuns 1.5s!'
+    - '&7&m---------------------'
+
+fusion_ballista_longbow:
+  enabled: true
+  tier: FUSION
+  category: MARKSMAN
+  display-name: '&#00FFAA&l✦ [FUSION] Ballista Longbow ✦'
+  material: BOW
+  weight: 0
+  type: FUSION_BALLISTA_LONGBOW
+  max-level: 1
+  fusion:
+    components: [windforce_bowstring, bodkin_piercer]
+    require-max-level: true
+    free-slots: 1
+  stats:
+    velocity-bonus-percent: 55.0
+    projectile-damage-percent: 32.0
+    pierce-count: 3
+    pierce-damage-percent: 85.0
+    armor-ignore-percent: 55.0
+    long-range-bonus-percent: 15.0
+  lore:
+    - '&7&m---------------------'
+    - '&6&lFUSION CARD &7(Max Windforce + Max Bodkin Piercer)'
+    - '&a✔ Purifies both penalties & frees +1 Upgrade Slot!'
+    - '&f+55% Velocity, +32% Projectile DMG (+15% beyond 15m).'
+    - '&b★ Siege Pierce: &fPierces 3 enemies (85% DMG) & ignores 55% Armor!'
+    - '&7&m---------------------'
+
+fusion_trickshot_arsenal:
+  enabled: true
+  tier: FUSION
+  category: MARKSMAN
+  display-name: '&#FFD700&l✦ [FUSION] Trickshot Arsenal ✦'
+  material: GOLD_NUGGET
+  weight: 0
+  type: FUSION_TRICKSHOT_ARSENAL
+  max-level: 1
+  fusion:
+    components: [splinter_bolt, ricochet_coin]
+    require-max-level: true
+    free-slots: 1
+  stats:
+    splinter-chance: 80.0
+    shrapnel-damage-percent: 55.0
+    splinter-targets: 3
+    coin-cooldown-seconds: 4.5
+    coin-bounces: 3
+    coin-damage: 24.0
+    coin-vault: 200.0
+  lore:
+    - '&7&m---------------------'
+    - '&6&lFUSION CARD &7(Max Splinter Bolt + Max Ricochet Coin)'
+    - '&a✔ Restores 100% primary damage & frees +1 Upgrade Slot!'
+    - '&f80% shrapnel splinter (55% DMG to 3 mobs).'
+    - '&b★ Coin Barrage: &fEvery 4.5s bounces 3x (24 True DMG, +$200), prioritizing Witches!'
+    - '&7&m---------------------'
+
+fusion_rangers_snare:
+  enabled: true
+  tier: FUSION
+  category: MARKSMAN
+  display-name: '&#55FF99&l✦ [FUSION] Ranger''s Snare ✦'
+  material: TIPPED_ARROW
+  weight: 0
+  type: FUSION_RANGERS_SNARE
+  max-level: 1
+  fusion:
+    components: [quicksilver_quiver, pinning_shot]
+    require-max-level: true
+    free-slots: 1
+  stats:
+    refund-chance: 60.0
+    speed-seconds: 2.5
+    pin-chance: 65.0
+    pin-seconds: 2.2
+    slowed-bonus-percent: 18.0
+  lore:
+    - '&7&m---------------------'
+    - '&6&lFUSION CARD &7(Max Quicksilver Quiver + Max Pinning Shot)'
+    - '&a✔ Removes Max HP penalty & frees +1 Upgrade Slot!'
+    - '&f60% arrow refund on hit + Speed II (2.5s).'
+    - '&b★ Tether Trap: &f65% chance to root mobs (2.2s); slowed targets take +18% DMG!'
+    - '&7&m---------------------'
+
+fusion_manticore_venom:
+  enabled: true
+  tier: FUSION
+  category: MARKSMAN
+  display-name: '&#00CC44&l✦ [FUSION] Manticore Venom ✦'
+  material: SPIDER_EYE
+  weight: 0
+  type: FUSION_MANTICORE_VENOM
+  max-level: 1
+  fusion:
+    components: [falconry_mark, vipers_fang]
+    require-max-level: true
+    free-slots: 1
+  stats:
+    marked-bonus-percent: 32.0
+    cooldown-seconds: 5.0
+    max-stacks: 5
+    dps-per-stack: 4.0
+    anti-heal-percent: 75.0
+    spread-count: 2
+    spread-radius: 7.0
+  lore:
+    - '&7&m---------------------'
+    - '&6&lFUSION CARD &7(Max Falconry Mark + Max Viper''s Fang)'
+    - '&a✔ Purifies both penalties & frees +1 Upgrade Slot!'
+    - '&fMarks prey (+32% DMG) & stacks Venom (5x, 4 True DMG/s, -75% Healing).'
+    - '&b★ Plague Spread: &fOn kill, transfers Mark & 3 Venom stacks to 2 nearby mobs!'
+    - '&7&m---------------------'
+
+fusion_granite_colossus:
+  enabled: true
+  tier: FUSION
+  category: BULWARK
+  display-name: '&#AAAAAA&l✦ [FUSION] Granite Colossus ✦'
+  material: NETHERITE_CHESTPLATE
+  weight: 0
+  type: FUSION_GRANITE_COLOSSUS
+  max-level: 1
+  fusion:
+    components: [oakheart_vitality, dwarven_plate]
+    require-max-level: true
+    free-slots: 1
+  stats:
+    bonus-hp: 26.0
+    damage-reduction-percent: 26.0
+    knockback-resist-percent: 60.0
+    wave-missing-heal-percent: 35.0
+    move-speed-penalty-percent: 6.0
+  lore:
+    - '&7&m---------------------'
+    - '&6&lFUSION CARD &7(Max Oakheart Vitality + Max Dwarven Plate)'
+    - '&a✔ Removes Attack Speed loss, halves slow (-6%) & frees +1 Slot!'
+    - '&f+26 Max HP, -26% Damage Taken & +60% Knockback Resist.'
+    - '&b★ Enduring Stone: &fRestores 35% Missing HP every wave!'
+    - '&7&m---------------------'
+
+fusion_mirror_bulwark:
+  enabled: true
+  tier: FUSION
+  category: BULWARK
+  display-name: '&#00AAAA&l✦ [FUSION] Mirror Bulwark ✦'
+  material: IRON_CHESTPLATE
+  weight: 0
+  type: FUSION_MIRROR_BULWARK
+  max-level: 1
+  fusion:
+    components: [aegis_plating, spiked_pauldrons]
+    require-max-level: true
+    free-slots: 1
+  stats:
+    shield-hp: 12.0
+    regen-seconds: 16.0
+    reflect-percent: 45.0
+    min-reflect-damage: 5.0
+    burst-damage: 26.0
+    burst-radius: 4.5
+  lore:
+    - '&7&m---------------------'
+    - '&6&lFUSION CARD &7(Max Aegis Plating + Max Spiked Pauldrons)'
+    - '&a✔ Purifies both vulnerabilities & frees +1 Upgrade Slot!'
+    - '&f+12 Absorption Shield (100% regen every 16s) + 45% Damage Reflection.'
+    - '&b★ Shatter Nova: &fEvery 3 hits or shield break blasts 26 True DMG in 4.5m!'
+    - '&7&m---------------------'
+
+fusion_undying_thirst:
+  enabled: true
+  tier: FUSION
+  category: BULWARK
+  display-name: '&#AA0000&l✦ [FUSION] Undying Thirst ✦'
+  material: REDSTONE
+  weight: 0
+  type: FUSION_UNDYING_THIRST
+  max-level: 1
+  fusion:
+    components: [crimson_leech, grit_and_marrow]
+    require-max-level: true
+    free-slots: 1
+  stats:
+    lifesteal-percent: 11.0
+    max-heal-per-hit: 5.5
+    stagger-lifesteal-percent: 16.0
+    stagger-max-heal-per-hit: 8.0
+    overheal-shield-cap: 6.0
+    stagger-percent: 65.0
+    stagger-seconds: 5.0
+    stagger-mitigation-percent: 30.0
+    cooldown-seconds: 9.0
+  lore:
+    - '&7&m---------------------'
+    - '&6&lFUSION CARD &7(Max Crimson Leech + Max Grit & Marrow)'
+    - '&a✔ Purifies healing penalties & frees +1 Upgrade Slot!'
+    - '&f11% Lifesteal (5.5 HP cap) + Anti-One-Shot staggers 65% spike DMG (-30% reduced).'
+    - '&b★ Adrenaline Siphon: &fLifesteal rises to 16% (8 HP cap) while staggered!'
+    - '&7&m---------------------'
+
+fusion_ashen_heart:
+  enabled: true
+  tier: FUSION
+  category: ALCHEMY
+  display-name: '&#FF5500&l✦ [FUSION] Ashen Heart ✦'
+  material: BLAZE_POWDER
+  weight: 0
+  type: FUSION_ASHEN_HEART
+  max-level: 1
+  fusion:
+    components: [phoenix_ember, cinderblade]
+    require-max-level: true
+    free-slots: 1
+  stats:
+    burn-dps: 6.0
+    burn-seconds: 5.0
+    detonate-damage: 14.0
+    detonate-radius: 3.5
+    trigger-hp-percent: 35.0
+    instant-heal: 10.0
+    nova-radius: 5.5
+    heal-per-burned-mob: 1.0
+    cooldown-seconds: 30.0
+  lore:
+    - '&7&m---------------------'
+    - '&6&lFUSION CARD &7(Max Phoenix Ember + Max Cinderblade)'
+    - '&a✔ Purifies Ash penalty & gear wear, frees +1 Upgrade Slot!'
+    - '&fBurns foes (6 True DMG/s) & detonates burning targets for 14 AoE DMG.'
+    - '&b★ Phoenix Nova: &fBelow 35% HP heals 10 HP + Resistance II & scorches 5.5m (+1 HP/mob)!'
+    - '&7&m---------------------'
+
+fusion_glacial_vortex:
+  enabled: true
+  tier: FUSION
+  category: ALCHEMY
+  display-name: '&#55CCFF&l✦ [FUSION] Glacial Vortex ✦'
+  material: BLUE_ICE
+  weight: 0
+  type: FUSION_GLACIAL_VORTEX
+  max-level: 1
+  fusion:
+    components: [rimefrost_seal, gravity_well]
+    require-max-level: true
+    free-slots: 1
+  stats:
+    cooldown-seconds: 6.5
+    radius: 6.0
+    freeze-seconds: 2.2
+    vortex-shatter-damage: 28.0
+    hit-shatter-damage: 20.0
+  lore:
+    - '&7&m---------------------'
+    - '&6&lFUSION CARD &7(Max Rimefrost Seal + Max Gravity Well)'
+    - '&a✔ Purifies Attack Speed & self-pull penalties, frees +1 Slot!'
+    - '&fEvery 6.5s pulls mobs (6m), Deep Freezes (2.2s) & shatters for 28 AoE DMG.'
+    - '&fEvery 3rd hit shatters frost for 20 bonus DMG + Slowness II.'
+    - '&7&m---------------------'
+
+fusion_stormbinder_chains:
+  enabled: true
+  tier: FUSION
+  category: ALCHEMY
+  display-name: '&#FFFF55&l✦ [FUSION] Stormbinder Chains ✦'
+  material: LIGHTNING_ROD
+  weight: 0
+  type: FUSION_STORMBINDER_CHAINS
+  max-level: 1
+  fusion:
+    components: [arc_coil, soul_link]
+    require-max-level: true
+    free-slots: 1
+  stats:
+    link-chance: 40.0
+    link-count: 3
+    link-radius: 6.5
+    share-percent: 40.0
+    chain-damage-percent: 55.0
+    death-burst-damage: 16.0
+  lore:
+    - '&7&m---------------------'
+    - '&6&lFUSION CARD &7(Max Arc Coil + Max Soul Link)'
+    - '&a✔ Purifies 1v1 & link damage penalties, frees +1 Upgrade Slot!'
+    - '&f40% chance to tether up to 3 mobs (6.5m) sharing 40% DMG.'
+    - '&b★ Conductive Arc: &fHitting linked mobs guarantees 55% Chain Lightning across links!'
+    - '&7&m---------------------'
+
+fusion_mirage_cloak:
+  enabled: true
+  tier: FUSION
+  category: UTILITY
+  display-name: '&#CC66FF&l✦ [FUSION] Mirage Cloak ✦'
+  material: PHANTOM_MEMBRANE
+  weight: 0
+  type: FUSION_MIRAGE_CLOAK
+  max-level: 1
+  fusion:
+    components: [hexbreaker_sigil, phantom_step]
+    require-max-level: true
+    free-slots: 1
+  stats:
+    debuff-reduction-percent: 65.0
+    cleanse-interval-seconds: 8.0
+    trigger-hp-percent: 35.0
+    invis-seconds: 2.5
+    decoy-damage: 22.0
+    cooldown-seconds: 20.0
+  lore:
+    - '&7&m---------------------'
+    - '&6&lFUSION CARD &7(Max Hexbreaker Sigil + Max Phantom Step)'
+    - '&a✔ Removes stealth damage loss & frees +1 Upgrade Slot!'
+    - '&f-65% debuff duration + full cleanse every 8s (2.5s immunity).'
+    - '&b★ Vanish Counter: &fBelow 35% HP cleanses, vanishes (+30% Speed) & bursts Decoy (22 DMG)!'
+    - '&7&m---------------------'
+
+fusion_commanders_standard:
+  enabled: true
+  tier: FUSION
+  category: UTILITY
+  display-name: '&#55FF55&l✦ [FUSION] Commander''s Standard ✦'
+  material: LANTERN
+  weight: 0
+  type: FUSION_COMMANDERS_STANDARD
+  max-level: 1
+  fusion:
+    components: [field_medics_lantern, warlords_banner]
+    require-max-level: true
+    free-slots: 1
+  stats:
+    wave-heal: 8.0
+    wave-radius: 14.0
+    aura-radius: 12.0
+    aura-cooldown-seconds: 8.0
+    aura-duration-seconds: 6.0
+    aura-damage-percent: 16.0
+    aura-attack-speed-percent: 14.0
+    aura-absorption: 3.0
+    aura-heal: 3.0
+  lore:
+    - '&7&m---------------------'
+    - '&6&lFUSION CARD &7(Max Medic''s Lantern + Max Warlord''s Banner)'
+    - '&a✔ Removes aggro risk, heals YOU & allies, frees +1 Upgrade Slot!'
+    - '&fWave start heals +8 HP & Speed I in 14m.'
+    - '&b★ Rallying Cry: &fEvery 8s/3 kills grants team +16% DMG, +14% AtkSpd, +3 Shield & +3 HP!'
+    - '&7&m---------------------'
+
+fusion_golden_ledger:
+  enabled: true
+  tier: FUSION
+  category: UTILITY
+  display-name: '&#FFD700&l✦ [FUSION] Golden Ledger ✦'
+  material: GOLD_BLOCK
+  weight: 0
+  type: FUSION_GOLDEN_LEDGER
+  max-level: 1
+  fusion:
+    components: [midas_purse, fortunes_coin]
+    require-max-level: true
+    free-slots: 1
+  stats:
+    vault-bonus-percent: 110.0
+    witch-bonus-cash: 250.0
+    boss-bonus-cash: 3000.0
+    wave-interval: 3
+    vault-prize: 8500.0
+    shield-prize: 10.0
+    damage-prize-percent: 20.0
+    luck-bonus: 0.45
+  lore:
+    - '&7&m---------------------'
+    - '&6&lFUSION CARD &7(Max Midas Purse + Max Fortune''s Coin)'
+    - '&a✔ Removes DMG penalty & Tails curse, frees +1 Upgrade Slot!'
+    - '&f+110% Vault Money (+$250 Witch / +$3,000 Boss).'
+    - '&b★ Rigged Coin: &fEvery 3 waves guarantees 2 of 3 prizes + major draft luck!'
+    - '&7&m---------------------'
+
+fusion_artificers_satchel:
+  enabled: true
+  tier: FUSION
+  category: UTILITY
+  display-name: '&#3399FF&l✦ [FUSION] Artificer''s Satchel ✦'
+  material: EXPERIENCE_BOTTLE
+  weight: 0
+  type: FUSION_ARTIFICERS_SATCHEL
+  max-level: 1
+  fusion:
+    components: [tinkerers_whetstone, scavengers_charm]
+    require-max-level: true
+    free-slots: 1
+  stats:
+    durability-save-chance: 70.0
+    wave-repair-amount: 75
+    drop-chance: 50.0
+    heal-amount: 4.0
+    food-amount: 4
+    arrow-refund: 2
+    wisp-repair-amount: 4
+    magnet-radius: 14.0
+  lore:
+    - '&7&m---------------------'
+    - '&6&lFUSION CARD &7(Max Tinkerer''s Whetstone + Max Scavenger''s Charm)'
+    - '&a✔ Frees +1 Upgrade Slot!'
+    - '&f70% durability protection & +75 wave-end gear repair.'
+    - '&b★ Supply Magnet: &f50% kill wisps (14m) restore +4 HP, Food, +2 Arrows & +4 durability!'
+    - '&7&m---------------------'

@@ -15,6 +15,7 @@ import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 import org.bukkit.event.entity.EntityChangeBlockEvent;
 import org.bukkit.event.entity.EntityDamageByEntityEvent;
+import org.bukkit.event.entity.EntityDamageEvent;
 import org.bukkit.event.entity.EntityExplodeEvent;
 import org.bukkit.event.entity.EntityShootBowEvent;
 import org.bukkit.event.entity.EntityTransformEvent;
@@ -28,10 +29,14 @@ import vn.meowchan12.mobarenav2.MobArenav2;
 import vn.meowchan12.mobarenav2.arena.Arena;
 import vn.meowchan12.mobarenav2.arena.ArenaPlayerProfile;
 import vn.meowchan12.mobarenav2.boss.BossCounterMeta;
+import vn.meowchan12.mobarenav2.manager.UpgradeManager;
 import vn.meowchan12.mobarenav2.service.CombatDamageService;
 import vn.meowchan12.mobarenav2.upgrade.UpgradeRegistry;
 import vn.meowchan12.mobarenav2.utils.AttributeUtils;
 
+import java.util.Map;
+import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ThreadLocalRandom;
 
 /**
@@ -47,12 +52,23 @@ public class CombatPipeline implements Listener {
     private final MobArenav2 plugin;
     private final BossCounterMeta counterMeta;
 
-    // Keys
+    // [v8.4.9 SECURITY]: Per-player CPS rate limiter for zero-iframe / Overclocked attacks
+    private static final Map<UUID, long[]> OVERCLOCK_CPS_TRACKER = new ConcurrentHashMap<>();
+
+    // Keys - Pooled constants to prevent GC churn during combat
     private final NamespacedKey bowSpeedKey;
     private final NamespacedKey explosionKey;
     private final NamespacedKey saitamaKey;
     private final NamespacedKey lifestealKey;
     private final NamespacedKey invulnKey;
+    private final NamespacedKey damageBonusKey;
+    private final NamespacedKey arrowBonusDamageKey;
+    private final NamespacedKey arenaBossIdKey;
+    private final NamespacedKey maBossIdKey;
+    private final NamespacedKey bossRangedMultKey;
+    private final NamespacedKey bossArrowPenKey;
+    private final NamespacedKey arrowPenetrationKey;
+    private final NamespacedKey windBurstKey;
 
     public CombatPipeline(MobArenav2 plugin) {
         this.plugin = plugin;
@@ -63,6 +79,14 @@ public class CombatPipeline implements Listener {
         this.saitamaKey = new NamespacedKey(plugin, "ma_saitama_punch");
         this.lifestealKey = new NamespacedKey(plugin, "ma_lifesteal");
         this.invulnKey = new NamespacedKey(plugin, "ma_invulnerable");
+        this.damageBonusKey = new NamespacedKey(plugin, "ma_damage_bonus");
+        this.arrowBonusDamageKey = new NamespacedKey(plugin, "ma_arrow_bonus_damage");
+        this.arenaBossIdKey = new NamespacedKey(plugin, "arena_boss_id");
+        this.maBossIdKey = new NamespacedKey(plugin, "ma_boss_id");
+        this.bossRangedMultKey = new NamespacedKey(plugin, "ma_boss_ranged_mult");
+        this.bossArrowPenKey = new NamespacedKey(plugin, "ma_boss_arrow_pen");
+        this.arrowPenetrationKey = new NamespacedKey(plugin, "ma_arrow_penetration");
+        this.windBurstKey = NamespacedKey.minecraft("wind_burst");
     }
 
     // =========================================================================
@@ -112,25 +136,32 @@ public class CombatPipeline implements Listener {
 
         // Player Dodge Check (Shop Stats + Upgrades)
         double shopDodge = (plugin.getShopManager() != null) ? plugin.getShopManager().getCustomStatBonus(player.getUniqueId(), "CUSTOM_DODGE") : 0.0;
-        double dodgeChance = (profile != null ? profile.getUpgradeValue("DODGE", plugin) : 0.0) + shopDodge;
+        double upgradeDodge = (plugin.getUpgradeRegistry() != null) ? plugin.getUpgradeRegistry().getTotalBonusDodge(player, arena) : 0.0;
+        double dodgeChance = upgradeDodge + shopDodge;
         if (dodgeChance > 0 && ThreadLocalRandom.current().nextDouble(100.0) <= dodgeChance) {
             event.setCancelled(true);
             player.sendMessage("§a§lDODGED!");
             player.playSound(player.getLocation(), Sound.ENTITY_ENDER_DRAGON_FLAP, 1.0f, 2.0f);
+            if (plugin.getUpgradeRegistry() != null) {
+                plugin.getUpgradeRegistry().dispatchShieldBlockOrDodge(player, attacker, arena);
+            }
             return;
         }
 
+        if (player.isBlocking() && plugin.getUpgradeRegistry() != null) {
+            plugin.getUpgradeRegistry().dispatchShieldBlockOrDodge(player, attacker, arena);
+        }
+
         // --- PHASE 2: DAMAGE CALCULATION ---
-        NamespacedKey dmgKey = new NamespacedKey(plugin, "ma_damage_bonus");
         double rawDamage = event.getDamage();
         double totalDamage = rawDamage;
         double configTrueBonus = 0.0;
         String bonusStr = null;
 
-        if (attacker.getPersistentDataContainer().has(dmgKey, PersistentDataType.STRING)) {
-            bonusStr = attacker.getPersistentDataContainer().get(dmgKey, PersistentDataType.STRING);
-        } else if (damagerEntity instanceof Projectile proj && proj.getPersistentDataContainer().has(dmgKey, PersistentDataType.STRING)) {
-            bonusStr = proj.getPersistentDataContainer().get(dmgKey, PersistentDataType.STRING);
+        if (attacker.getPersistentDataContainer().has(damageBonusKey, PersistentDataType.STRING)) {
+            bonusStr = attacker.getPersistentDataContainer().get(damageBonusKey, PersistentDataType.STRING);
+        } else if (damagerEntity instanceof Projectile proj && proj.getPersistentDataContainer().has(damageBonusKey, PersistentDataType.STRING)) {
+            bonusStr = proj.getPersistentDataContainer().get(damageBonusKey, PersistentDataType.STRING);
         }
 
         if (bonusStr != null) {
@@ -164,9 +195,8 @@ public class CombatPipeline implements Listener {
         } else if (damagerEntity instanceof Projectile proj) {
             isArrow = true;
             baseTrueDamageRatio = 0.20;
-            NamespacedKey arrowDmgKey = new NamespacedKey(plugin, "ma_arrow_bonus_damage");
-            if (proj.getPersistentDataContainer().has(arrowDmgKey, PersistentDataType.DOUBLE)) {
-                Double arrowMult = proj.getPersistentDataContainer().get(arrowDmgKey, PersistentDataType.DOUBLE);
+            if (proj.getPersistentDataContainer().has(arrowBonusDamageKey, PersistentDataType.DOUBLE)) {
+                Double arrowMult = proj.getPersistentDataContainer().get(arrowBonusDamageKey, PersistentDataType.DOUBLE);
                 if (arrowMult != null && arrowMult > 1.0) totalDamage = rawDamage * arrowMult;
             }
         } else if (damagerEntity instanceof org.bukkit.entity.EvokerFangs || attacker instanceof org.bukkit.entity.Evoker) {
@@ -198,24 +228,17 @@ public class CombatPipeline implements Listener {
         }
 
         double waveBonus = Math.min(0.15, Math.max(0.0, (arena.getCurrentWave() - 5) * 0.01));
-        double bossBonus = attacker.getPersistentDataContainer().has(new NamespacedKey(plugin, "arena_boss_id"), PersistentDataType.STRING) ? 0.15 : 0.0;
+        double bossBonus = attacker.getPersistentDataContainer().has(arenaBossIdKey, PersistentDataType.STRING) ? 0.15 : 0.0;
         double finalTrueRatio = Math.min(0.45, baseTrueDamageRatio + waveBonus + configTrueBonus + bossBonus);
 
         // --- PHASE 3: MITIGATION ---
-        if (profile != null) {
-            double dmgReduction = profile.getUpgradeValue("DAMAGE_REDUCTION", plugin);
-            if (dmgReduction > 0) {
-                totalDamage *= Math.max(0.30, 1.0 - (dmgReduction / 100.0));
+        if (plugin.getUpgradeRegistry() != null) {
+            event.setDamage(Math.max(0.0, totalDamage));
+            plugin.getUpgradeRegistry().dispatchDefend(event, player, attacker, arena);
+            if (event.isCancelled()) {
+                return;
             }
-            double glassCannon = profile.getUpgradeValue("GLASS_CANNON", plugin);
-            if (glassCannon > 0) {
-                totalDamage *= 1.15;
-            }
-            if (profile.getUpgradeLevel("iron_skin") >= 4) {
-                Bukkit.getScheduler().runTask(plugin, () -> {
-                    if (player.isOnline()) player.setVelocity(player.getVelocity().multiply(0.5));
-                });
-            }
+            totalDamage = event.getDamage();
         }
 
         double trueDamageAmount = totalDamage * finalTrueRatio;
@@ -285,11 +308,6 @@ public class CombatPipeline implements Listener {
                 }
             }
         }
-
-        // Dispatch Defensive Upgrades (Phantom Barrier, Super Aegis, Thorns Aura, Retribution)
-        if (plugin.getUpgradeRegistry() != null) {
-            plugin.getUpgradeRegistry().dispatchDefend(event, player, attacker, arena);
-        }
     }
 
     // =========================================================================
@@ -338,11 +356,38 @@ public class CombatPipeline implements Listener {
             }
         }
 
+        // --- PHASE 2: DAMAGE CALCULATION ---
+        ArenaPlayerProfile profile = (arena != null) ? arena.getPlayerProfiles().get(attacker.getUniqueId()) : null;
+
         // Configurable mob invulnerability delay
         int hitDelay = 10;
         if (plugin.getConfigManager() != null && plugin.getConfigManager().getSettings() != null) {
             hitDelay = plugin.getConfigManager().getSettings().getInt("combat.mob-hit-delay-ticks", 10);
         }
+
+        // [v8.4.10 REFACTOR]: Query UpgradeRegistry for custom mob i-frame overrides (e.g. SUPER: Overclocked Flurry)
+        int customIFrames = (arena != null && plugin.getUpgradeRegistry() != null)
+                ? plugin.getUpgradeRegistry().getLowestMobIFrameTicks(attacker, arena)
+                : -1;
+        boolean hasOverclock = customIFrames >= 0;
+        int overclockHitDelay = Math.max(0, customIFrames);
+        if (hasOverclock) {
+            hitDelay = overclockHitDelay;
+        }
+
+        // [v8.4.9 SECURITY]: Server-side CPS cap against AutoClicker / KillAura when i-frames are reduced/zeroed
+        if (hitDelay <= 2 && damagerEntity instanceof Player
+                && event.getCause() == EntityDamageEvent.DamageCause.ENTITY_ATTACK) {
+            int maxCps = 20;
+            if (plugin.getConfigManager() != null && plugin.getConfigManager().getSettings() != null) {
+                maxCps = plugin.getConfigManager().getSettings().getInt("combat.overclock-max-cps", 20);
+            }
+            if (!tryConsumeAttackRateLimit(attacker.getUniqueId(), maxCps)) {
+                event.setCancelled(true);
+                return;
+            }
+        }
+
         if (hitDelay <= 0) {
             victim.setNoDamageTicks(0);
             victim.setMaximumNoDamageTicks(0);
@@ -350,11 +395,10 @@ public class CombatPipeline implements Listener {
             victim.setMaximumNoDamageTicks(hitDelay);
         }
 
-        // --- PHASE 2: DAMAGE CALCULATION ---
-        ArenaPlayerProfile profile = (arena != null) ? arena.getPlayerProfiles().get(attacker.getUniqueId()) : null;
-
         // Shop standalone Crit bonus
-        if (profile != null && plugin.getShopManager() != null && profile.getUpgradeLevel("critical_strike") <= 0) {
+        if (profile != null && plugin.getShopManager() != null
+                && profile.getUpgradeLevel("heartseeker") <= 0
+                && profile.getUpgradeLevel("super_heartseeker") <= 0) {
             double shopCrit = plugin.getShopManager().getCustomStatBonus(attacker.getUniqueId(), "CUSTOM_CRIT_BOOST");
             if (shopCrit > 0 && ThreadLocalRandom.current().nextDouble(100.0) <= shopCrit) {
                 event.setDamage(event.getDamage() * 2.0);
@@ -363,9 +407,20 @@ public class CombatPipeline implements Listener {
             }
         }
 
-        // Dispatch Offensive Upgrades (Critical Strike, Warrior's Might, Elemental Infusion, etc.)
+        // Overcap Limit Break damage bonuses (from maxed_out.yml)
+        if (profile != null && profile.getOvercapDamageBonusPercent() > 0) {
+            event.setDamage(event.getDamage() * (1.0 + profile.getOvercapDamageBonusPercent() / 100.0));
+        }
+
+        // Dispatch Offensive Upgrades
         if (arena != null && plugin.getUpgradeRegistry() != null) {
             plugin.getUpgradeRegistry().dispatchAttack(event, attacker, victim, arena);
+        }
+
+        if (profile != null && profile.getOvercapFlatTrueDmg() > 0) {
+            final double flatTrue = profile.getOvercapFlatTrueDmg();
+            vn.meowchan12.mobarenav2.upgrade.handler.generic.UpgradeCombatUtils.scheduleNextTick(plugin, () ->
+                    vn.meowchan12.mobarenav2.upgrade.handler.generic.UpgradeCombatUtils.dealTrueDamage(plugin, victim, attacker, arena, flatTrue));
         }
 
         // --- PHASE 3: MITIGATION & STAT TRACKING ---
@@ -380,7 +435,9 @@ public class CombatPipeline implements Listener {
 
         // --- PHASE 4: POST-EFFECTS & KILL TRIGGERS ---
         // Shop standalone Lifesteal bonus
-        if (profile != null && plugin.getShopManager() != null && profile.getUpgradeLevel("vampiric_strike") <= 0) {
+        if (profile != null && plugin.getShopManager() != null
+                && profile.getUpgradeLevel("crimson_leech") <= 0
+                && profile.getUpgradeLevel("super_crimson_leech") <= 0) {
             double shopLifesteal = plugin.getShopManager().getCustomStatBonus(attacker.getUniqueId(), "CUSTOM_LIFESTEAL_BOOST");
             if (shopLifesteal > 0 && ThreadLocalRandom.current().nextDouble(100.0) <= shopLifesteal) {
                 AttributeInstance maxHpAttr = attacker.getAttribute(AttributeUtils.MAX_HEALTH);
@@ -397,17 +454,23 @@ public class CombatPipeline implements Listener {
             if (arena != null && plugin.getUpgradeRegistry() != null) {
                 plugin.getUpgradeRegistry().dispatchKill(attacker, victim, arena);
             }
-            NamespacedKey arenaBossKey = new NamespacedKey(plugin, "arena_boss_id");
-            NamespacedKey maBossKey = new NamespacedKey(plugin, "ma_boss_id");
             boolean isBoss = victim.hasMetadata("MA_BOSS")
-                    || victim.getPersistentDataContainer().has(arenaBossKey, PersistentDataType.STRING)
-                    || victim.getPersistentDataContainer().has(maBossKey, PersistentDataType.STRING);
+                    || victim.getPersistentDataContainer().has(arenaBossIdKey, PersistentDataType.STRING)
+                    || victim.getPersistentDataContainer().has(maBossIdKey, PersistentDataType.STRING);
             if (isBoss && profile != null) {
                 if (!victim.hasMetadata("MA_BOSS_CREDITED_" + attacker.getUniqueId())) {
                     victim.setMetadata("MA_BOSS_CREDITED_" + attacker.getUniqueId(), new org.bukkit.metadata.FixedMetadataValue(plugin, true));
                     profile.addBossKill();
                 }
             }
+        } else if (hasOverclock && overclockHitDelay <= 0) {
+            // [v8.4.7]: Ensure continuous rapid-fire responsiveness for Overclocked Core
+            org.bukkit.Bukkit.getScheduler().runTask(plugin, () -> {
+                if (victim.isValid() && !victim.isDead()) {
+                    victim.setNoDamageTicks(0);
+                    victim.setMaximumNoDamageTicks(0);
+                }
+            });
         }
     }
 
@@ -423,11 +486,9 @@ public class CombatPipeline implements Listener {
             if (arena != null && plugin.getUpgradeRegistry() != null) {
                 plugin.getUpgradeRegistry().dispatchKill(attacker, victim, arena);
             }
-            NamespacedKey arenaBossKey = new NamespacedKey(plugin, "arena_boss_id");
-            NamespacedKey maBossKey = new NamespacedKey(plugin, "ma_boss_id");
             boolean isBoss = victim.hasMetadata("MA_BOSS")
-                    || victim.getPersistentDataContainer().has(arenaBossKey, PersistentDataType.STRING)
-                    || victim.getPersistentDataContainer().has(maBossKey, PersistentDataType.STRING);
+                    || victim.getPersistentDataContainer().has(arenaBossIdKey, PersistentDataType.STRING)
+                    || victim.getPersistentDataContainer().has(maBossIdKey, PersistentDataType.STRING);
             if (isBoss && profile != null) {
                 if (!victim.hasMetadata("MA_BOSS_CREDITED_" + attacker.getUniqueId())) {
                     victim.setMetadata("MA_BOSS_CREDITED_" + attacker.getUniqueId(), new org.bukkit.metadata.FixedMetadataValue(plugin, true));
@@ -440,7 +501,7 @@ public class CombatPipeline implements Listener {
     private void applyMaceWindBurstBounce(Player attacker, ItemStack mainHand) {
         int windBurstLevel = 0;
         try {
-            org.bukkit.enchantments.Enchantment wbEnch = org.bukkit.enchantments.Enchantment.getByKey(NamespacedKey.minecraft("wind_burst"));
+            org.bukkit.enchantments.Enchantment wbEnch = org.bukkit.enchantments.Enchantment.getByKey(windBurstKey);
             if (wbEnch != null && mainHand.containsEnchantment(wbEnch)) {
                 windBurstLevel = mainHand.getEnchantmentLevel(wbEnch);
             }
@@ -479,11 +540,10 @@ public class CombatPipeline implements Listener {
         if (!shooter.hasMetadata("MA_MOB")) return;
 
         Projectile projectile = event.getEntity();
-        NamespacedKey dmgKey = new NamespacedKey(plugin, "ma_damage_bonus");
-        if (shooter.getPersistentDataContainer().has(dmgKey, PersistentDataType.STRING)) {
-            String bonus = shooter.getPersistentDataContainer().get(dmgKey, PersistentDataType.STRING);
+        if (shooter.getPersistentDataContainer().has(damageBonusKey, PersistentDataType.STRING)) {
+            String bonus = shooter.getPersistentDataContainer().get(damageBonusKey, PersistentDataType.STRING);
             if (bonus != null) {
-                projectile.getPersistentDataContainer().set(dmgKey, PersistentDataType.STRING, bonus);
+                projectile.getPersistentDataContainer().set(damageBonusKey, PersistentDataType.STRING, bonus);
             }
         }
     }
@@ -500,22 +560,19 @@ public class CombatPipeline implements Listener {
                 int currentWave = arena.getCurrentWave();
                 double arrowMultiplier = 1.15 + (currentWave - 1) * 0.02;
 
-                NamespacedKey bossRangedKey = new NamespacedKey(plugin, "ma_boss_ranged_mult");
-                if (shooter.getPersistentDataContainer().has(bossRangedKey, PersistentDataType.DOUBLE)) {
-                    Double bossRangedMult = shooter.getPersistentDataContainer().get(bossRangedKey, PersistentDataType.DOUBLE);
+                if (shooter.getPersistentDataContainer().has(bossRangedMultKey, PersistentDataType.DOUBLE)) {
+                    Double bossRangedMult = shooter.getPersistentDataContainer().get(bossRangedMultKey, PersistentDataType.DOUBLE);
                     if (bossRangedMult != null && bossRangedMult > 0) {
                         arrowMultiplier *= bossRangedMult;
                     }
                 }
 
-                NamespacedKey arrowDmgKey = new NamespacedKey(plugin, "ma_arrow_bonus_damage");
-                projectile.getPersistentDataContainer().set(arrowDmgKey, PersistentDataType.DOUBLE, arrowMultiplier);
+                projectile.getPersistentDataContainer().set(arrowBonusDamageKey, PersistentDataType.DOUBLE, arrowMultiplier);
 
-                NamespacedKey bossPenKey = new NamespacedKey(plugin, "ma_boss_arrow_pen");
-                if (shooter.getPersistentDataContainer().has(bossPenKey, PersistentDataType.DOUBLE)) {
-                    Double pen = shooter.getPersistentDataContainer().get(bossPenKey, PersistentDataType.DOUBLE);
+                if (shooter.getPersistentDataContainer().has(bossArrowPenKey, PersistentDataType.DOUBLE)) {
+                    Double pen = shooter.getPersistentDataContainer().get(bossArrowPenKey, PersistentDataType.DOUBLE);
                     if (pen != null && pen > 0) {
-                        projectile.getPersistentDataContainer().set(new NamespacedKey(plugin, "ma_arrow_penetration"), PersistentDataType.DOUBLE, pen);
+                        projectile.getPersistentDataContainer().set(arrowPenetrationKey, PersistentDataType.DOUBLE, pen);
                     }
                 }
 
@@ -594,5 +651,35 @@ public class CombatPipeline implements Listener {
         if (entity instanceof Player p) return p;
         if (entity instanceof Projectile proj && proj.getShooter() instanceof Player p) return p;
         return null;
+    }
+
+    /**
+     * [v8.4.9 SECURITY]: Sliding 1-second attack counter capping direct melee hits per player.
+     * Prevents AutoClicker / KillAura packet flooding when Overclock or 0-tick hit delay is active.
+     */
+    private static boolean tryConsumeAttackRateLimit(UUID playerUuid, int maxCps) {
+        if (playerUuid == null || maxCps <= 0) {
+            return true;
+        }
+        long now = System.currentTimeMillis();
+        long[] state = OVERCLOCK_CPS_TRACKER.computeIfAbsent(playerUuid, k -> new long[]{now, 0L});
+        synchronized (state) {
+            if (now - state[0] >= 1000L) {
+                state[0] = now;
+                state[1] = 1L;
+                return true;
+            }
+            if (state[1] < maxCps) {
+                state[1]++;
+                return true;
+            }
+            return false;
+        }
+    }
+
+    public static void clearRateLimit(UUID playerUuid) {
+        if (playerUuid != null) {
+            OVERCLOCK_CPS_TRACKER.remove(playerUuid);
+        }
     }
 }

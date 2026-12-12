@@ -28,7 +28,9 @@ public class VoteGUI {
                 : "Enter Endless Mode?";
         String title = ColorUtils.colorize(titleRaw);
 
-        Inventory gui = Bukkit.createInventory(null, 27, title);
+        ArenaGuiHolder holder = new ArenaGuiHolder(ArenaGuiHolder.GuiType.ENDLESS_VOTE);
+        Inventory gui = Bukkit.createInventory(holder, 27, title);
+        holder.setInventory(gui);
         NamespacedKey voteKey = new NamespacedKey(plugin, VOTE_PDC_KEY);
 
         // Yes item

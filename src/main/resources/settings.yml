@@ -203,6 +203,9 @@ combat:
   # 10 ticks = 0.5s (Vanilla default).
   # Set to 0 for instant, rapid-hit arcade combat without damage delays/immune frames.
   mob-hit-delay-ticks: 10
+  # [v8.4.9 SECURITY]: Maximum direct melee hits per second allowed per player when i-frames are 0
+  # (e.g., Super: Overclocked Core or mob-hit-delay-ticks: 0). Set <= 0 to disable.
+  overclock-max-cps: 20
 
 # ==========================================
 # DATABASE STORAGE CONFIGURATION (v8.0.0)

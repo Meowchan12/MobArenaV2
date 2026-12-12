@@ -27,7 +27,7 @@ public class ArenaCommand implements CommandExecutor, TabCompleter {
                  new FuseCommand(),
                  new TopCommand(), new StatsCommand(), new ListCommand(), new ForceStartCommand(),
                  new ForceEndCommand(), new KillMobsCommand(), new KickCommand(), new ReloadCommand(),
-                 new AdminArenaCommand());
+                 new MigrateCommand(), new AdminArenaCommand());
     }
 
     private void register(SubCommand... subs) {
@@ -51,7 +51,7 @@ public class ArenaCommand implements CommandExecutor, TabCompleter {
             sender.sendMessage("§cThis command can only be used by players in-game!");
             return true;
         }
-        if (sub.getPermission() != null && !sender.hasPermission(sub.getPermission())) {
+        if (!sub.hasPermission(sender, args[0])) {
             sender.sendMessage("§cYou do not have permission to use this command.");
             return true;
         }
@@ -63,13 +63,13 @@ public class ArenaCommand implements CommandExecutor, TabCompleter {
         if (args.length == 1) {
             return commands.keySet().stream()
                     .filter(name -> name.startsWith(args[0].toLowerCase()))
-                    .filter(name -> {
-                        SubCommand sc = commands.get(name);
-                        return sc.getPermission() == null || sender.hasPermission(sc.getPermission());
-                    })
+                    .filter(name -> commands.get(name).hasPermission(sender, name))
                     .sorted().toList();
         }
         SubCommand sub = commands.get(args[0].toLowerCase());
-        return (sub != null) ? sub.tabComplete(sender, args, plugin) : Collections.emptyList();
+        if (sub == null || !sub.hasPermission(sender, args[0])) {
+            return Collections.emptyList();
+        }
+        return sub.tabComplete(sender, args, plugin);
     }
 }
